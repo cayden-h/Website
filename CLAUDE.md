@@ -10,9 +10,10 @@ To preview locally, open the `.html` files directly in a browser, or run a stati
 
 ## Pages and their roles
 
-- `index.html` — landing page. Hero, experience timeline (click-to-open modal), publications placeholder, projects list (fetched live from GitHub), contact.
-- `project.html` — per-repo detail page. Reads `?name=<repo>` from the URL and calls the GitHub API for that repo's metadata + README. There is no router; `index.html` links here directly.
+- `index.html` — landing page. Hero, experience timeline (click-to-open modal), publications, projects (curated cards plus a live GitHub list), contact.
+- `project.html` — per-repo detail page. Reads `?name=<repo>` from the URL, shows the curated copy for that repo, then fills in GitHub metadata, languages, and README. There is no router; `index.html` links here directly.
 - `events.html` — hackathons / datathons / conferences (past events), presented as a Three.js spherical gallery: the viewer sits inside a sphere tiled with event cards (the events repeat to fill it). Drag/wheel to look around, tap a card to open a full-screen detail view. A "Looking ahead" HUD pill links to `upcoming.html`.
+- `resume.html` — renders `resume.pdf` with pdf.js (canvas, selectable text layer, clickable links) plus Open and Download buttons. To update the resume, replace `resume.pdf`; nothing else changes.
 - `upcoming.html` — searchable database of forward-looking opportunities: sophomore-only programs, hackathons, and case competitions (~240 entries). Search bar + category chips at top, two mutually-exclusive date-sort toggles ("By open date" / "By deadline") on the right, click-to-expand inline detail panels. Every row shows a date-provenance badge (confirmed / estimated / discontinued) under its deadline.
 
 ## Architecture conventions
@@ -21,20 +22,32 @@ To preview locally, open the `.html` files directly in a browser, or run a stati
 
 **Theme is duplicated per page.** The Tailwind `theme.extend.colors` block (cream/sand/sage/slate) and the Space Grotesk font setup are copy-pasted into each HTML file's `<script>tailwind.config = {...}</script>`. If you change a color or font, update every page that uses it. The palette: `cream #FAF8F5`, `sand #E8E4DE`, `sage 300/400/500/600`, custom slate scale.
 
-**Dependencies are CDN-only:** Tailwind Play CDN, GSAP + ScrollTrigger, Google Fonts (Space Grotesk), and Three.js (ES module via an inline `importmap` in `events.html` only). No bundler, no `node_modules`. Do not introduce a build step without discussing first.
+**Dependencies are CDN-only:** Tailwind Play CDN, GSAP + ScrollTrigger, Google Fonts (Space Grotesk), Three.js (ES module via an inline `importmap` in `events.html` only), and pdf.js (`resume.html` only). No bundler, no `node_modules`. Do not introduce a build step without discussing first.
 
 **Data lives in the page that renders it:**
-- Experience modal content → `experienceData` object in `index.html` (keys match `data-experience` attributes on timeline items).
-- Events → `events` object in `events.html`. Each entry's `photos` array points to web-optimized images in `assets/events/<key>/` (first photo = sphere card hero + detail hero; the rest fill the detail-page gallery). Raw originals live in the gitignored `Events/` folder; to add a photo run `magick <src> -auto-orient -strip -resize '1080x1080>' -quality 75 assets/events/<key>/<name>.jpg` (handles HEIC too). `-auto-orient -strip` bakes the rotation into the pixels and removes the EXIF Orientation tag; do not use `sips -r`, which rotates the pixels but leaves the tag, so browsers rotate the photo a second time.
+- Experience → `experienceData` object in `index.html`. The timeline and the modal are both rendered from it, in object order (newest first). `short` is the timeline date, `date` the modal date, `incoming: true` draws a hollow dot, `related: [key, label]` links to another entry. `metrics`, `highlights`, and `tech` are optional; empty sections are not drawn.
+- Projects → `PROJECTS` object, in both `index.html` and `project.html` (keyed by repo name; keep the two in step).
+- Events → `events` object in `events.html`. Each entry's `photos` array holds `[file, caption]` pairs; `file` is the name without `.jpg` inside `assets/events/<key>/`. The first photo is the one the detail view opens on, and the first four rotate on the sphere cards. Raw originals live in the gitignored `Events/` folder; to add a photo run `magick <src> -auto-orient -strip -resize '1080x1080>' -quality 75 assets/events/<key>/<name>.jpg` (handles HEIC too). `-auto-orient -strip` bakes the rotation into the pixels and removes the EXIF Orientation tag; do not use `sips -r`, which rotates the pixels but leaves the tag, so browsers rotate the photo a second time. Before publishing a photo, check it for emails, licence plates, and other people's details.
+- People → `teammates` lists names, and the `PEOPLE` map in `events.html` links each name to LinkedIn, else Devpost, else GitHub. Only add links the person published themselves or that Cayden supplies; a name with no entry renders as plain text.
 - Upcoming opportunities → `P` array in `upcoming.html`. Terse-key schema: `n` (name), `o` (org · location · duration), `c` (`"swe"` for sophomore programs / `"case"` for case competitions / `"hack"` for hackathons), `col` (brand hex), boolean flags `fly` `paid` `div` `self` `fin`, plus `dl` `open` `pay` `loc` `desc` `why` `link`, and the provenance pair `v` + `vs` (see below). The filter/render logic depends on these exact fields, and rows are bucketed into the `SECS` sections by `c` + flags. When adding entries, append at the end — source order doesn't affect grouping. Strings get HTML-escaped at render time, so write `&` (not `&amp;`) in the data.
 
-**Projects list is dynamic.** `index.html` calls `https://api.github.com/users/cayden-h/repos` and filters out forks, the `Website` repo itself, and any repo name containing `neetcode`. To exclude another repo, add it to that filter (around `index.html:693`). The `GITHUB_USERNAME` constant is defined just above the fetch (`index.html:682`).
+**Projects are curated first, live second.**
+Entries in `PROJECTS` with `featured: true` render as cards without waiting for GitHub, so they survive rate limiting.
+The "More on GitHub" list shows the other `PROJECTS` entries plus any public repo of `GITHUB_USERNAME` that is not listed, so new repos appear on their own.
+Forks, `Website`, and any repo name containing `neetcode` are filtered out in `fetchGitHubRepos()`.
+A team repo on someone else's account needs `owner` in both files; `project.html` will not load any other owner.
 
-**`project.html` is loaded with a query string.** `?name=<repo>` is parsed in the inline script (around line 238) and used to fetch repo metadata + README from the GitHub API. Don't break that contract — `index.html` links directly to `project.html?name=<repo>`.
+**`project.html` is loaded with a query string.**
+`?name=<repo>` is parsed in `loadProject()`.
+Don't break that contract, because `index.html` links to it.
+The README is requested as `application/vnd.github.html`, so GitHub renders and sanitizes it; the page only repoints relative links and images.
+
+**`events.html#<key>` opens that event directly.**
+The project pages use this for their "Event photos" link, so renaming a key in `events` means updating `event` in `project.html`.
 
 **Animations use GSAP + ScrollTrigger** with a consistent pattern: fade in + small Y/X translation on scroll. When adding sections, follow the existing `gsap.from(..., { scrollTrigger: { trigger, start: 'top 85%' } })` style so timing feels uniform.
 
-**`events.html` is a fixed-viewport WebGL page, not a scroll page.** Cards are canvas-drawn textures (`drawCard`) on planes positioned by the `ROWS` lat/long table and oriented with `lookAt(0,0,0)`; the camera stays at the origin and look direction is driven by eased `lon`/`lat` (lerp in `animate()` — that lerp IS the smooth-scroll feel, don't replace it with direct assignment). Click vs drag is disambiguated by a movement threshold (`moved < 7`) in `onUp`. `openDetail`/`closeDetail` tween the tapped mesh toward the camera and fade the rest via per-mesh cloned materials — materials are cloned per card on purpose so opacity animates independently. The detail view is a DOM overlay (`#detail`), not WebGL. Up to 4 of each event's `photos` rotate across its repeated sphere cards; an event with no photos gets the sage-gradient fallback card. Because the photos are local files drawn into WebGL textures, preview `events.html` through a local server — over `file://` the canvas taints and the cards fail to render.
+**`events.html` is a fixed-viewport WebGL page, not a scroll page.** Cards are canvas-drawn textures (`drawCard`) on planes positioned by the `ROWS` lat/long table and oriented with `lookAt(0,0,0)`; the camera stays at the origin and look direction is driven by eased `lon`/`lat` (lerp in `animate()` — that lerp IS the smooth-scroll feel, don't replace it with direct assignment). Click vs drag is disambiguated by a movement threshold (`moved < 7`) in `onUp`. `openDetail`/`closeDetail` tween the tapped mesh toward the camera and fade the rest via per-mesh cloned materials — materials are cloned per card on purpose so opacity animates independently. The detail view is a DOM overlay (`#detail`), not WebGL. Its photo viewer and the fullscreen lightbox share `createStrip()`: photos keep their own aspect ratio, and a drag ends in a spring that keeps the release velocity, so don't add a CSS transition to `.strip-track`. Up to 4 of each event's `photos` rotate across its repeated sphere cards; an event with no photos gets the sage-gradient fallback card. Because the photos are local files drawn into WebGL textures, preview `events.html` through a local server — over `file://` the canvas taints and the cards fail to render.
 
 **`upcoming.html` toggle is DOM-mutating, not re-rendering.** `toggle(i)` finds the row by `data-idx` and animates the `.detail` panel open/closed in place; only `setCat`, `doSearch`, and `setSort` call `render()` (which rewrites `innerHTML` and re-runs the GSAP stagger). Do not regress this — making `toggle()` re-render replays the stagger on every click and feels broken.
 

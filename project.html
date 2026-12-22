@@ -49,7 +49,8 @@
 
   <style>
     * { cursor: default; }
-    a, button, [role="button"] { cursor: pointer; }
+    a, a * { cursor: pointer; }
+    :focus-visible { outline: 2px solid #588157; outline-offset: 4px; border-radius: 8px; }
     html { scroll-behavior: smooth; }
 
     body {
@@ -120,13 +121,32 @@
       display: inline-block;
     }
 
-    .stat-card {
-      background: white;
-      border: 1px solid #E8E4DE;
-      border-radius: 12px;
-      padding: 20px;
-      text-align: center;
-    }
+    /* README (HTML rendered and sanitized by GitHub) */
+    .readme { font-size: 15px; line-height: 1.7; color: #475569; overflow-wrap: break-word; }
+    .readme > :first-child, .readme article > :first-child, .readme article > :first-child > :first-child { margin-top: 0; }
+    .readme h1, .readme h2, .readme h3, .readme h4 { color: #1e293b; font-weight: 500; line-height: 1.3; }
+    .readme h1 { font-size: 24px; margin: 32px 0 12px; }
+    .readme h2 { font-size: 20px; margin: 32px 0 12px; }
+    .readme h3, .readme h4 { font-size: 16px; margin: 24px 0 8px; }
+    .readme .anchor { display: none; }
+    .readme p, .readme ul, .readme ol, .readme pre, .readme blockquote, .readme table { margin: 0 0 16px; }
+    .readme ul { list-style: disc; padding-left: 20px; }
+    .readme ol { list-style: decimal; padding-left: 20px; }
+    .readme li + li { margin-top: 4px; }
+    .readme a { color: #3a5a40; text-decoration: underline; text-underline-offset: 0.2em; }
+    .readme strong { font-weight: 500; color: #1e293b; }
+    .readme img { display: inline-block; max-width: 100%; height: auto; border-radius: 8px; }
+    .readme code { font-size: 0.875em; background: rgb(15 23 42 / 0.05); padding: 2px 5px; border-radius: 4px; }
+    .readme pre { overflow-x: auto; background: rgb(15 23 42 / 0.04); padding: 16px; border-radius: 8px; line-height: 1.5; }
+    .readme pre code { background: none; padding: 0; }
+    .readme table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 14px; }
+    .readme th, .readme td { border: 1px solid rgb(15 23 42 / 0.1); padding: 8px 12px; text-align: left; vertical-align: top; }
+    .readme th { font-weight: 500; color: #1e293b; }
+    .readme blockquote { padding-left: 16px; border-left: 2px solid #a3b18a; }
+    .readme hr { border: 0; border-top: 1px solid rgb(15 23 42 / 0.1); margin: 32px 0; }
+
+    .btn { transition: scale 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; }
+    .btn:active { scale: 0.97; }
 
     .tech-tag {
       display: inline-flex;
@@ -158,16 +178,16 @@
   <div class="orb orb-2"></div>
 
   <!-- Navigation -->
-  <nav class="fixed top-5 left-5 right-5 z-50">
-    <div class="max-w-4xl mx-auto px-5 py-3 bg-white/70 backdrop-blur-md rounded-full border border-sand/60 shadow-sm">
+  <nav class="fixed top-5 left-3 right-3 sm:left-5 sm:right-5 z-50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-5 py-3 bg-white/70 backdrop-blur-md rounded-full border border-sand/60 shadow-sm">
       <div class="flex items-center justify-between">
-        <a href="index.html" class="text-sm font-medium tracking-wide text-slate-800 hover:text-sage-500 transition-colors">cayden</a>
-        <div class="flex items-center gap-6">
-          <a href="index.html#experience" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">experience</a>
-          <a href="index.html#work" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">work</a>
-          <a href="events.html" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">events</a>
-          <a href="index.html#contact" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">contact</a>
-          <a href="resume.pdf" target="_blank" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">resume</a>
+        <a href="index.html" class="text-[13px] sm:text-sm font-medium tracking-wide text-slate-800 hover:text-sage-500 transition-colors">cayden</a>
+        <div class="flex items-center gap-3 sm:gap-6">
+          <a href="index.html#experience" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">experience</a>
+          <a href="index.html#work" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">work</a>
+          <a href="events.html" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">events</a>
+          <a href="index.html#contact" class="hidden sm:inline text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">contact</a>
+          <a href="resume.html" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">resume</a>
         </div>
       </div>
     </div>
@@ -189,25 +209,13 @@
   <main class="py-12 px-6">
     <div class="max-w-4xl mx-auto">
       <!-- Header -->
-      <div class="mb-12 project-header" id="project-header">
+      <div class="mb-8" id="project-header">
         <div class="text-slate-400 text-sm mb-4">Loading...</div>
       </div>
 
-      <!-- Stats -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12 project-stats" id="project-stats">
-      </div>
-
-      <!-- Description -->
-      <div class="mb-12 project-description" id="project-description">
-      </div>
-
-      <!-- README -->
-      <div class="mb-12 project-readme" id="project-readme">
-      </div>
-
-      <!-- Links -->
-      <div class="flex flex-wrap gap-4 project-links" id="project-links">
-      </div>
+      <div class="flex flex-wrap gap-3 mb-12" id="project-links"></div>
+      <div class="mb-12" id="project-tech"></div>
+      <div id="project-readme"></div>
     </div>
   </main>
 
@@ -237,155 +245,158 @@
       null: '#94a3b8'
     };
 
-    const GITHUB_USERNAME = 'ExzellTv';
+    const GITHUB_USERNAME = 'cayden-h';
+
+    // Curated copy, keyed by repo name. Keep in step with PROJECTS in index.html.
+    // `owner` is only for team repos hosted on a teammate's account; nothing outside
+    // GITHUB_USERNAME and this list can be loaded through ?name=.
+    const PROJECTS = {
+      Radar: { title: 'Radar', award: '1st Best UI/UX · 2nd Best Use of ANS, VTHacks 14', event: 'vthacks2026', devpost: 'boom-hmsdki',
+        summary: 'A home camera that stays physically shut until it has a reason to look, and can prove that reason to 911.' },
+      LarpCity: { title: 'Larp City', award: 'Capital One winner, HackRice 16', event: 'hackrice2026', devpost: 'temp-6yaocn',
+        summary: 'A pixel-art city where you live out your finances from 22 to retirement, then rewind the choices you regret.' },
+      Vision: { title: 'Vision', award: 'Red Bull Basement national finalist', event: 'hackai2026', devpost: 'vision-r9xtib', demo: 'https://vision-sixtyfourandten.replit.app',
+        summary: 'Drop a pin on a lot and see what you could build there: zoning, floor plans, structure, and cost in one view.' },
+      'Cyber-Net': { title: 'Cyber Net', award: '1st Best Cyber Hack, RowdyHacks XI', event: 'rowdyhacks2025', devpost: 'cyber-net',
+        summary: 'Ranks a network’s weaknesses by how likely they are to be exploited, then writes the attack playbook to test them.' },
+      stochastic: { title: 'Stochastic', note: 'Cal Hacks 13.0', event: 'calhacks2026', devpost: 'stochastic',
+        summary: 'AI agents merge an acquired company’s books into the buyer’s, and ask a person only when a line is unclear.' },
+      HackUTD: { title: 'Underdog', owner: 'matthewthomasbeck', note: 'HackUTD 2026', event: 'hackutd2026', devpost: 'hackutd-name-pending',
+        summary: 'A drone and robot dog concept for finding survivors in rubble and guiding rescuers to them through smart glasses.' },
+      Weave: { title: 'Weave', owner: 'envezdezeke', note: 'UBC Hackathon 2026', event: 'ubc2026', devpost: 'weave-vr5ci7',
+        summary: 'Turns a worry into a hedge built from real prediction markets.' },
+      TidalHacks: { title: 'Pipely', note: 'TidalHack 2026', event: 'tidalhack2026', devpost: 'pipely',
+        summary: 'Matches pipeline inspections across years to catch growing corrosion before it becomes a failure.' },
+      converter: { title: 'Converter', summary: 'Offline macOS file converter. Images, video, audio, PDFs, documents, and data, and nothing leaves your machine.' },
+      'exzell-scrabblebot': { title: 'ScrabbleBot', summary: 'Bot for Clockwork Labs’ letter-auction word game on SpacetimeDB.' },
+      ResearchLab: { title: 'ResearchBridge', demo: 'https://researchbridge-eight.vercel.app',
+        summary: 'Helps undergraduates new to research find professors, grants, and a plan.' },
+      'EasyPark-UTSA': { title: 'EasyPark', summary: 'Parking made easier at UT San Antonio.' }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const isWebUrl = (u) => /^https?:\/\//i.test(u || '');
+
+    function showMessage(title, text) {
+      $('project-header').innerHTML = `
+        <h1 class="text-3xl font-light text-slate-900 mb-2">${title}</h1>
+        <p class="text-slate-500">${text}</p>`;
+    }
+
+    function renderHeader(name, meta, repo) {
+      const title = meta.title || name;
+      document.title = `${title} | Cayden`;
+      const facts = repo ? [
+        repo.language && `<span class="inline-flex items-center gap-2"><span class="lang-dot" style="background: ${langColors[repo.language] || langColors.null}"></span>${esc(repo.language)}</span>`,
+        `Updated ${new Date(repo.pushed_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}`,
+        repo.stargazers_count > 0 && `${repo.stargazers_count} star${repo.stargazers_count === 1 ? '' : 's'}`
+      ].filter(Boolean) : [];
+      const tag = meta.award || meta.note;
+      $('project-header').innerHTML = `
+        ${tag ? `<p class="text-sm font-medium mb-3 ${meta.award ? 'text-sage-500' : 'text-slate-400'}">${esc(tag)}</p>` : ''}
+        <h1 class="text-4xl md:text-5xl font-light text-slate-900 mb-4 break-words">${esc(title)}</h1>
+        <p class="text-lg text-slate-500 font-light max-w-2xl">${esc(meta.summary || (repo && repo.description) || '')}</p>
+        ${facts.length ? `<p class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-400 mt-5">${facts.map(f => `<span>${f}</span>`).join('')}</p>` : ''}`;
+    }
+
+    function renderLinks(name, owner, meta, repo) {
+      const demo = meta.demo || (repo && repo.homepage);
+      const primary = 'bg-slate-900 text-white hover:bg-slate-800';
+      const quiet = 'border border-slate-900/15 text-slate-700 hover:border-sage-500 hover:text-sage-600';
+      const links = [
+        [`https://github.com/${owner}/${encodeURIComponent(name)}`, 'GitHub', primary],
+        isWebUrl(demo) && [demo, 'Live demo', quiet],
+        meta.devpost && [`https://devpost.com/software/${meta.devpost}`, 'Devpost', quiet],
+        meta.event && [`events.html#${meta.event}`, 'Event photos', quiet]
+      ].filter(Boolean);
+      $('project-links').innerHTML = links.map(([href, label, style]) => `
+        <a href="${esc(href)}" ${isWebUrl(href) ? 'target="_blank" rel="noopener"' : ''} class="btn inline-flex items-center px-5 py-2.5 rounded-full text-sm font-medium ${style}">${label}</a>`).join('');
+    }
+
+    async function renderTech(api) {
+      const res = await fetch(`${api}/languages`);
+      if (!res.ok) return;
+      const bytes = await res.json();
+      const total = Object.values(bytes).reduce((a, b) => a + b, 0);
+      const langs = Object.keys(bytes).filter(l => bytes[l] / total >= 0.01); // skip stray config files
+      if (!langs.length) return;
+      $('project-tech').innerHTML = `
+        <h2 class="text-xs font-medium text-slate-400 tracking-widest uppercase mb-4">Languages</h2>
+        <div class="flex flex-wrap gap-2">
+          ${langs.map(l => `<span class="tech-tag"><span class="lang-dot mr-2" style="background: ${langColors[l] || langColors.null}"></span>${esc(l)}</span>`).join('')}
+        </div>`;
+    }
+
+    // GitHub renders and sanitizes the README; we only repoint its relative links.
+    async function renderReadme(api, owner, name, branch) {
+      const res = await fetch(`${api}/readme`, { headers: { Accept: 'application/vnd.github.html' } });
+      if (!res.ok) return; // no README
+      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      const base = `${owner}/${name}`;
+      const absolute = (path, root) => new URL(path.replace(/^\//, ''), root).href;
+      const isRelative = (u) => u && !/^([a-z]+:|\/\/|#)/i.test(u);
+
+      doc.querySelectorAll('img').forEach(img => {
+        const src = img.getAttribute('src');
+        if (isRelative(src)) img.src = absolute(src, `https://raw.githubusercontent.com/${base}/${branch}/`);
+        img.loading = 'lazy';
+      });
+      doc.querySelectorAll('a[href]').forEach(a => {
+        const href = a.getAttribute('href');
+        if (href.startsWith('#')) {
+          a.setAttribute('href', `#user-content-${href.slice(1)}`);
+          a.removeAttribute('target');
+          return;
+        }
+        if (isRelative(href)) a.href = absolute(href, `https://github.com/${base}/blob/${branch}/`);
+        a.target = '_blank';
+        a.rel = 'noopener';
+      });
+      // Mermaid diagrams need GitHub's own scripts, so link to them instead of showing source
+      doc.querySelectorAll('.js-render-needs-enrichment').forEach(el => {
+        const p = doc.createElement('p');
+        p.innerHTML = `<a href="https://github.com/${esc(base)}#readme" target="_blank" rel="noopener">View this diagram on GitHub</a>`;
+        el.replaceWith(p);
+      });
+
+      $('project-readme').innerHTML = `
+        <h2 class="text-xs font-medium text-slate-400 tracking-widest uppercase mb-4">README</h2>
+        <div class="readme bg-white border border-slate-900/10 rounded-2xl p-5 sm:p-8">${doc.body.innerHTML}</div>`;
+    }
 
     async function loadProject() {
-      // Get project name from URL query param
-      const params = new URLSearchParams(window.location.search);
-      const filename = params.get('name');
-
-      if (!filename) {
-        document.getElementById('project-header').innerHTML = `
-          <h1 class="text-3xl font-light text-slate-900 mb-2">No project specified</h1>
-          <p class="text-slate-500">Please select a project from the <a href="index.html#work" class="text-sage-500 hover:underline">projects page</a>.</p>
-        `;
+      const name = new URLSearchParams(location.search).get('name');
+      if (!name) {
+        showMessage('No project specified', 'Pick one from the <a href="index.html#work" class="text-sage-600 underline underline-offset-[0.2em]">projects list</a>.');
         return;
       }
 
-      try {
-        // Fetch repo data
-        const repoRes = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${filename}`);
-        const repo = await repoRes.json();
+      const meta = Object.hasOwn(PROJECTS, name) ? PROJECTS[name] : {};
+      const owner = meta.owner || GITHUB_USERNAME;
+      const api = `https://api.github.com/repos/${owner}/${encodeURIComponent(name)}`;
 
-        if (repo.message === 'Not Found') {
-          document.getElementById('project-header').innerHTML = `
-            <h1 class="text-3xl font-light text-slate-900 mb-2">Project not found</h1>
-            <p class="text-slate-500">This project doesn't exist or has been removed.</p>
-          `;
+      // Curated projects render at once; GitHub fills in the rest.
+      if (meta.title) {
+        renderHeader(name, meta);
+        renderLinks(name, owner, meta);
+        gsap.from('main > div > *', { opacity: 0, y: 20, duration: 0.5, stagger: 0.05, ease: 'power2.out' });
+      }
+
+      try {
+        const res = await fetch(api);
+        if (res.status === 404) {
+          if (!meta.title) showMessage('Project not found', 'This project doesn’t exist or is no longer public.');
           return;
         }
-
-        // Update page title
-        document.title = `${repo.name} | Cayden`;
-
-        // Header
-        document.getElementById('project-header').innerHTML = `
-          <div class="flex items-center gap-3 mb-4">
-            ${repo.language ? `
-              <span class="lang-dot" style="background: ${langColors[repo.language] || langColors.null}"></span>
-              <span class="text-sm text-slate-500">${repo.language}</span>
-            ` : ''}
-            <span class="text-slate-300">|</span>
-            <span class="text-sm text-slate-400">${new Date(repo.updated_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}</span>
-          </div>
-          <h1 class="text-4xl md:text-5xl font-light text-slate-900 mb-4">${repo.name}</h1>
-          <p class="text-lg text-slate-500 font-light">${repo.description || 'No description available'}</p>
-        `;
-
-        // Stats
-        document.getElementById('project-stats').innerHTML = `
-          <div class="stat-card">
-            <div class="text-2xl font-semibold text-slate-900">${repo.stargazers_count}</div>
-            <div class="text-xs uppercase tracking-wider text-sage-500 mt-1">Stars</div>
-          </div>
-          <div class="stat-card">
-            <div class="text-2xl font-semibold text-slate-900">${repo.forks_count}</div>
-            <div class="text-xs uppercase tracking-wider text-sage-500 mt-1">Forks</div>
-          </div>
-          <div class="stat-card">
-            <div class="text-2xl font-semibold text-slate-900">${repo.open_issues_count}</div>
-            <div class="text-xs uppercase tracking-wider text-sage-500 mt-1">Issues</div>
-          </div>
-          <div class="stat-card">
-            <div class="text-2xl font-semibold text-slate-900">${repo.size > 1000 ? (repo.size / 1000).toFixed(1) + 'MB' : repo.size + 'KB'}</div>
-            <div class="text-xs uppercase tracking-wider text-sage-500 mt-1">Size</div>
-          </div>
-        `;
-
-        // Fetch languages
-        const langRes = await fetch(repo.languages_url);
-        const languages = await langRes.json();
-
-        // Add Python for Cyber-Net project
-        if (filename.toLowerCase().includes('cyber') && !languages['Python']) {
-          languages['Python'] = 1;
-        }
-
-        if (Object.keys(languages).length > 0) {
-          document.getElementById('project-description').innerHTML = `
-            <h2 class="text-xs font-medium text-slate-400 tracking-widest uppercase mb-4">Technologies</h2>
-            <div class="flex flex-wrap gap-2">
-              ${Object.keys(languages).map(lang => `
-                <span class="tech-tag">
-                  <span class="lang-dot mr-2" style="background: ${langColors[lang] || langColors.null}"></span>
-                  ${lang}
-                </span>
-              `).join('')}
-            </div>
-          `;
-        }
-
-        // Fetch README
-        try {
-          const readmeRes = await fetch(`https://api.github.com/repos/${GITHUB_USERNAME}/${filename}/readme`);
-          const readmeData = await readmeRes.json();
-
-          if (readmeData.content) {
-            const readmeContent = atob(readmeData.content);
-            // Simple markdown to HTML (basic)
-            const htmlContent = readmeContent
-              .replace(/^### (.*$)/gim, '<h3 class="text-lg font-medium text-slate-800 mt-6 mb-2">$1</h3>')
-              .replace(/^## (.*$)/gim, '<h2 class="text-xl font-medium text-slate-800 mt-8 mb-3">$1</h2>')
-              .replace(/^# (.*$)/gim, '<h1 class="text-2xl font-medium text-slate-800 mt-8 mb-4">$1</h1>')
-              .replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>')
-              .replace(/\*(.*)\*/gim, '<em>$1</em>')
-              .replace(/`([^`]+)`/gim, '<code class="bg-sand/50 px-1.5 py-0.5 rounded text-sm">$1</code>')
-              .replace(/\n/gim, '<br>');
-
-            document.getElementById('project-readme').innerHTML = `
-              <h2 class="text-xs font-medium text-slate-400 tracking-widest uppercase mb-4">README</h2>
-              <div class="prose prose-slate max-w-none text-sm text-slate-600 leading-relaxed bg-white border border-sand rounded-xl p-6">
-                ${htmlContent}
-              </div>
-            `;
-          }
-        } catch (e) {
-          // No README, that's fine
-        }
-
-        // Links
-        document.getElementById('project-links').innerHTML = `
-          <a href="${repo.html_url}" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-full text-sm font-medium hover:bg-slate-800 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-            </svg>
-            View on GitHub
-          </a>
-          ${repo.homepage ? `
-            <a href="${repo.homepage}" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 border border-slate-200 text-slate-700 rounded-full text-sm font-medium hover:border-sage-500 hover:text-sage-500 transition-colors">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                <polyline points="15 3 21 3 21 9"/>
-                <line x1="10" x2="21" y1="14" y2="3"/>
-              </svg>
-              Live Demo
-            </a>
-          ` : ''}
-        `;
-
-        // Animate in
-        gsap.from('.project-header', { opacity: 0, y: 20, duration: 0.6, ease: 'power2.out' });
-        gsap.from('.project-stats .stat-card', { opacity: 0, y: 20, duration: 0.5, stagger: 0.1, delay: 0.2, ease: 'power2.out' });
-        gsap.from('.project-description', { opacity: 0, y: 20, duration: 0.5, delay: 0.4, ease: 'power2.out' });
-        gsap.from('.project-readme', { opacity: 0, y: 20, duration: 0.5, delay: 0.5, ease: 'power2.out' });
-        gsap.from('.project-links', { opacity: 0, y: 20, duration: 0.5, delay: 0.6, ease: 'power2.out' });
-
+        if (!res.ok) throw new Error(`GitHub API returned ${res.status}`);
+        const repo = await res.json();
+        renderHeader(name, meta, repo);
+        renderLinks(name, owner, meta, repo);
+        await Promise.all([renderTech(api), renderReadme(api, owner, repo.name, repo.default_branch)]);
       } catch (error) {
-        console.error('Failed to load project:', error);
-        document.getElementById('project-header').innerHTML = `
-          <h1 class="text-3xl font-light text-slate-900 mb-2">Error loading project</h1>
-          <p class="text-slate-500">Please try again later.</p>
-        `;
+        console.warn('Could not load GitHub details:', error);
+        if (!meta.title) showMessage('Couldn’t reach GitHub', 'Please try again in a few minutes.');
       }
     }
 

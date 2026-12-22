@@ -15,7 +15,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -50,7 +50,9 @@
 
   <style>
     * { cursor: default; }
-    a, button, [role="button"] { cursor: pointer; }
+    a, a *, button, button *, [role="button"], [role="button"] * { cursor: pointer; }
+    :focus-visible { outline: 2px solid #588157; outline-offset: 4px; border-radius: 8px; }
+    [id] { scroll-margin-top: 80px; }
     html { scroll-behavior: smooth; }
 
     body {
@@ -102,11 +104,31 @@
     .timeline-h {
       position: relative;
       overflow-x: auto;
-      padding: 20px 0 40px 0;
+      padding: 20px 0 16px 0;
       gap: 0;
       scrollbar-width: none;
       -ms-overflow-style: none;
+      --fade-l: 0px;
+      --fade-r: 64px;
+      -webkit-mask-image: linear-gradient(90deg, transparent, black var(--fade-l), black calc(100% - var(--fade-r)), transparent);
+      mask-image: linear-gradient(90deg, transparent, black var(--fade-l), black calc(100% - var(--fade-r)), transparent);
     }
+    .timeline-nav {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border: 1px solid rgb(15 23 42 / 0.12);
+      border-radius: 50%;
+      color: #64748b;
+      transition: color 150ms ease-out, border-color 150ms ease-out, opacity 150ms ease-out, scale 150ms ease-out;
+    }
+    .timeline-nav::after { content: ''; position: absolute; inset: -6px; }
+    .timeline-nav:hover { color: #588157; border-color: #588157; }
+    .timeline-nav:active { scale: 0.97; }
+    .timeline-nav:disabled { opacity: 0.35; pointer-events: none; }
     .timeline-h::-webkit-scrollbar {
       display: none;
     }
@@ -119,7 +141,7 @@
     .timeline-track::before {
       content: '';
       position: absolute;
-      top: 50px;
+      top: 30px; /* centre of the dots */
       left: 0;
       right: 0;
       height: 1px;
@@ -147,6 +169,7 @@
       transform: scale(1.4);
       box-shadow: 0 0 0 3px #588157, 0 0 20px rgba(88, 129, 87, 0.3);
     }
+    .timeline-item-h.incoming .timeline-dot-h { background: #FAF8F5; }
     .timeline-date {
       font-size: 11px;
       color: #94a3b8;
@@ -182,18 +205,33 @@
       width: 100%;
     }
 
-    /* Project list item */
-    .project-item {
-      opacity: 0;
-      transform: translateX(-10px);
+    /* Projects */
+    .project-card {
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      background: rgb(255 255 255 / 0.6);
+      border: 1px solid rgb(15 23 42 / 0.08);
+      border-radius: 16px;
+      transition: border-color 200ms ease-out, box-shadow 200ms ease-out, scale 150ms ease-out;
     }
-
-    /* Language colors */
+    .project-card:hover {
+      border-color: rgb(88 129 87 / 0.5);
+      box-shadow: 0 10px 40px -10px rgb(88 129 87 / 0.2);
+    }
+    .project-card:active { scale: 0.985; }
+    .clamp-2 {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
     .lang-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       display: inline-block;
+      flex-shrink: 0;
     }
 
     /* Experience card clickable */
@@ -208,8 +246,12 @@
       opacity: 0;
       transition: opacity 0.3s ease;
     }
-    .timeline-item-h:hover .arrow-hint {
+    .timeline-item-h:hover .arrow-hint,
+    .timeline-item-h:focus-visible .arrow-hint {
       opacity: 1;
+    }
+    @media (hover: none) {
+      .timeline-item-h .arrow-hint { opacity: 1; }
     }
 
     /* Modal */
@@ -237,7 +279,7 @@
       border-radius: 16px;
       max-width: 560px;
       width: calc(100% - 48px);
-      max-height: calc(100vh - 100px);
+      max-height: calc(100dvh - 100px);
       overflow-y: auto;
       z-index: 101;
       opacity: 0;
@@ -294,6 +336,14 @@
       }
       html { scroll-behavior: auto; }
     }
+    .about-link {
+      color: #3a5a40;
+      text-decoration: underline;
+      text-decoration-color: rgb(58 90 64 / 0.35);
+      text-underline-offset: 0.2em;
+      transition: text-decoration-color 150ms ease-out;
+    }
+    .about-link:hover { text-decoration-color: currentColor; }
   </style>
 </head>
 
@@ -303,15 +353,16 @@
   <div class="orb orb-2"></div>
 
   <!-- Navigation -->
-  <nav class="fixed top-5 left-5 right-5 z-50">
-    <div class="max-w-4xl mx-auto px-5 py-3 bg-white/70 backdrop-blur-md rounded-full border border-sand/60 shadow-sm">
+  <nav class="fixed top-5 left-3 right-3 sm:left-5 sm:right-5 z-50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-5 py-3 bg-white/70 backdrop-blur-md rounded-full border border-sand/60 shadow-sm">
       <div class="flex items-center justify-between">
-        <span class="text-sm font-medium tracking-wide text-slate-800">cayden</span>
-        <div class="flex items-center gap-6">
-          <a href="#experience" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">experience</a>
-          <a href="#contact" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">contact</a>
-          <a href="events.html" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">events</a>
-          <a href="resume.pdf" target="_blank" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">resume</a>
+        <span class="text-[13px] sm:text-sm font-medium tracking-wide text-slate-800">cayden</span>
+        <div class="flex items-center gap-3 sm:gap-6">
+          <a href="#experience" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">experience</a>
+          <a href="#work" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">work</a>
+          <a href="events.html" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">events</a>
+          <a href="#contact" class="hidden sm:inline text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">contact</a>
+          <a href="resume.html" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">resume</a>
         </div>
       </div>
     </div>
@@ -324,7 +375,7 @@
         Building intelligent systems with purpose
       </h1>
       <p class="text-base text-slate-500 font-light">
-        CS & Math @ UTSA. AI/ML Research. Software Engineering.
+        CS &amp; Math @ UTSA. AI/ML Research. Software Engineering.
       </p>
     </div>
   </section>
@@ -333,9 +384,25 @@
   <section class="py-12 px-6">
     <div class="max-w-2xl mx-auto text-center quote-section">
       <blockquote class="text-slate-400 font-light italic text-sm">
-        "Simplicity is the ultimate sophistication."
+        “Simplicity is the ultimate sophistication.”
         <span class="block mt-2 text-xs not-italic text-slate-300">Leonardo da Vinci</span>
       </blockquote>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" class="py-16 px-6">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="text-xs font-medium text-slate-400 tracking-widest uppercase mb-10 section-title">About</h2>
+      <div class="about-content flex flex-col sm:flex-row items-start gap-8 sm:gap-10">
+        <img src="assets/about/cayden.jpg" alt="Cayden Hutcheson" width="400" height="400" class="w-32 h-32 sm:w-44 sm:h-44 rounded-2xl object-cover flex-shrink-0" style="border: 1px solid rgb(15 23 42 / 0.1)">
+        <div class="space-y-4 text-slate-600 leading-relaxed">
+          <p>I’m Cayden. I study computer science at UT San Antonio with a minor in math, and I graduate in May 2028.</p>
+          <p>Right now I build sales automation at Pumps of Houston, coach hackathons for Major League Hacking, and do AI research in UTSA’s Agency &amp; Access Lab. I also direct RowdyHacks, the 24-hour hackathon that got me started. In summer 2027 I join Capital One as a software engineer intern.</p>
+          <p>A lot of what I’ve built came out of a hackathon weekend, usually with <a class="about-link" href="https://www.linkedin.com/in/tri-nguyen2/" target="_blank" rel="noopener">Tri Nguyen</a>, <a class="about-link" href="https://www.linkedin.com/in/eric-lee-sunghyun" target="_blank" rel="noopener">Eric Lee</a>, and <a class="about-link" href="https://www.linkedin.com/in/josie-sauceda/" target="_blank" rel="noopener">Josie Sauceda</a>. The <a class="about-link" href="events.html">events page</a> has the photos.</p>
+          <p><a class="about-link" href="https://www.linkedin.com/in/cayden-hutcheson110/" target="_blank" rel="noopener">Connect with me on LinkedIn</a></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -344,65 +411,40 @@
     <div class="max-w-5xl mx-auto">
       <h2 class="text-xs font-medium text-slate-400 tracking-widest uppercase mb-6 text-center section-title">Experience</h2>
 
-      <div class="timeline-h">
-        <div class="timeline-track">
-          <div class="timeline-item-h" data-experience="mitre">
-            <div class="timeline-date">June 2026 - Present</div>
-            <div class="timeline-dot-h"></div>
-            <div class="timeline-role">Systems Engineer Intern</div>
-            <div class="timeline-company">MITRE</div>
-            <div class="arrow-hint text-xs text-sage-500 mt-2">click to view</div>
-          </div>
-
-          <div class="timeline-item-h" data-experience="pumps_swe">
-            <div class="timeline-date">May 2026 - Present</div>
-            <div class="timeline-dot-h"></div>
-            <div class="timeline-role">Software Engineer Intern</div>
-            <div class="timeline-company">Pumps of Houston</div>
-            <div class="arrow-hint text-xs text-sage-500 mt-2">click to view</div>
-          </div>
-
-          <div class="timeline-item-h" data-experience="utsa">
-            <div class="timeline-date">Oct 2025 - Present</div>
-            <div class="timeline-dot-h"></div>
-            <div class="timeline-role">AI/ML Research Assistant</div>
-            <div class="timeline-company">UT San Antonio</div>
-            <div class="arrow-hint text-xs text-sage-500 mt-2">click to view</div>
-          </div>
-
-          <div class="timeline-item-h" data-experience="bfi">
-            <div class="timeline-date">Jan - May 2026</div>
-            <div class="timeline-dot-h"></div>
-            <div class="timeline-role">Software Engineer Intern</div>
-            <div class="timeline-company">Better Futures Institute</div>
-            <div class="arrow-hint text-xs text-sage-500 mt-2">click to view</div>
-          </div>
-
-          <div class="timeline-item-h" data-experience="mda">
-            <div class="timeline-date">Dec 2025 - May 2026</div>
-            <div class="timeline-dot-h"></div>
-            <div class="timeline-role">AI/ML Research Intern</div>
-            <div class="timeline-company">MD Anderson Cancer Center</div>
-            <div class="arrow-hint text-xs text-sage-500 mt-2">click to view</div>
-          </div>
-
-          <div class="timeline-item-h" data-experience="pumps">
-            <div class="timeline-date">May - Aug 2025</div>
-            <div class="timeline-dot-h"></div>
-            <div class="timeline-role">IT Support Intern</div>
-            <div class="timeline-company">Pumps of Houston</div>
-            <div class="arrow-hint text-xs text-sage-500 mt-2">click to view</div>
-          </div>
-        </div>
+      <div class="timeline-h" id="timeline">
+        <div class="timeline-track" id="timeline-track"><!-- rendered from experienceData --></div>
+      </div>
+      <div class="flex items-center justify-center gap-3" id="timeline-controls">
+        <button type="button" class="timeline-nav" id="timeline-prev" aria-label="Newer roles">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="timeline-nav" id="timeline-next" aria-label="Earlier roles">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
     </div>
   </section>
 
   <!-- Publications -->
   <section id="publications" class="py-16 px-6">
-    <div class="max-w-4xl mx-auto text-center">
-      <h2 class="text-xs font-medium text-slate-400 tracking-widest uppercase mb-8 section-title">Publications</h2>
-      <p class="text-slate-400 font-light text-sm italic"><a href="https://doi.org/10.64898/2026.05.16.26353385" class="text-slate-400 hover:text-slate-700 transition-colors">https://doi.org/10.64898/2026.05.16.26353385</a></p>
+    <div class="max-w-4xl mx-auto">
+      <h2 class="text-xs font-medium text-slate-400 tracking-widest uppercase mb-10 section-title">Publications</h2>
+
+      <div class="space-y-10">
+        <article class="publication">
+          <p class="text-xs font-medium text-sage-500 mb-2">ICAART 2027 · Short paper, accepted</p>
+          <h3 class="text-lg text-slate-900 leading-snug">Asking Why Is Not Enough: Designing a Reliable Socratic AI Agent for Secondary School Physics Education</h3>
+          <p class="text-sm text-slate-500 mt-2 leading-relaxed">Gordon Tsai, Haiqi Shen, Esteban Reyna, Zhengruilong Wang, Joaquin Galarza, <span class="font-medium text-slate-800">Cayden Hutcheson</span>, Yunchen Richard Su, Jindong Cao, Kyrie Zhou</p>
+          <p class="text-sm text-slate-500 mt-1">19th International Conference on Agents and Artificial Intelligence, Valletta, Malta. To appear.</p>
+        </article>
+
+        <article class="publication">
+          <p class="text-xs font-medium text-sage-500 mb-2">medRxiv 2026 · Preprint</p>
+          <h3 class="text-lg text-slate-900 leading-snug"><a href="https://doi.org/10.64898/2026.05.16.26353385" target="_blank" rel="noopener" class="hover:text-sage-600 transition-colors">Automated identification of bolus types in modified barium swallow studies using deep learning: a preliminary study</a></h3>
+          <p class="text-sm text-slate-500 mt-2 leading-relaxed">S. Mao, A. J. Sahli, S. N. Buoy, <span class="font-medium text-slate-800">C. Hutcheson</span>, G. A. Gelabert, C. E. A. Barbon, M. A. Naser, C. D. Fuller, K. K. Brock, K. A. Hutcheson</p>
+          <p class="text-sm mt-1"><a href="https://doi.org/10.64898/2026.05.16.26353385" target="_blank" rel="noopener" class="text-slate-500 hover:text-sage-600 underline decoration-slate-300 underline-offset-[0.2em] transition-colors break-words">doi:10.64898/2026.05.16.26353385</a></p>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -411,10 +453,10 @@
     <div class="max-w-4xl mx-auto">
       <h2 class="text-xs font-medium text-slate-400 tracking-widest uppercase mb-10 section-title">Projects</h2>
 
-      <div id="projects-list" class="space-y-1">
-        <!-- Projects loaded dynamically -->
-        <div class="py-8 text-slate-400 text-sm">Loading projects...</div>
-      </div>
+      <div id="projects-featured" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <h3 class="text-xs font-medium text-slate-400 mt-14 mb-4">More on GitHub</h3>
+      <div id="projects-list" class="space-y-1"></div>
     </div>
   </section>
 
@@ -429,7 +471,7 @@
         </a>
 
         <div class="flex items-center justify-center gap-6 mt-8">
-          <a href="https://twitter.com" target="_blank" class="text-sm text-slate-400 hover:text-slate-700 transition-colors">twitter</a>
+          <a href="https://devpost.com/sixtyfourandten" target="_blank" rel="noopener" class="text-sm text-slate-400 hover:text-slate-700 transition-colors">devpost</a>
           <a href="https://www.linkedin.com/in/cayden-hutcheson110/" target="_blank" class="text-sm text-slate-400 hover:text-slate-700 transition-colors">linkedin</a>
           <a href="https://github.com/cayden-h" target="_blank" class="text-sm text-slate-400 hover:text-slate-700 transition-colors">github</a>
         </div>
@@ -439,7 +481,7 @@
 
   <!-- Experience Modal -->
   <div class="modal-overlay" id="modal-overlay"></div>
-  <div class="modal-panel" id="modal-panel">
+  <div class="modal-panel" id="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <button class="modal-close" id="modal-close" aria-label="Close">
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
@@ -459,189 +501,292 @@
   </footer>
 
   <script>
-    // Experience data
+    // Experience data. Timeline order = object order (newest first).
+    // `short` is the compact date on the timeline; `date` is the full one in the modal.
     const experienceData = {
-      mitre: {
-        role: 'Systems Engineer Intern',
-        company: 'MITRE',
-        location: '',
-        date: 'June 2026 - Present',
-        mission: 'Incoming 2026',
-        highlights: [],
-        metrics: [],
-        tech: []
+      capitalone: {
+        role: 'Software Engineer Intern',
+        company: 'Capital One',
+        location: 'Plano, Texas',
+        short: 'Summer 2027',
+        date: 'Summer 2027',
+        incoming: true,
+        mission: 'Joining Capital One in Plano for the summer.'
+      },
+      bfi_2027: {
+        role: 'Software Engineer Intern',
+        company: 'Better Futures Institute',
+        location: 'San Antonio, Texas',
+        short: 'Spring 2027',
+        date: 'Spring 2027',
+        incoming: true,
+        mission: 'Returning for a second term of civic data and AI work.',
+        related: ['bfi', 'View Spring 2026 internship']
+      },
+      mlh: {
+        role: 'Coach',
+        company: 'Major League Hacking',
+        location: 'United States',
+        short: 'Sept 2026 - Present',
+        date: 'September 2026 - Present',
+        mission: 'Supporting student hackers and organizers at hackathons across the country.',
+        highlights: [
+          'Mentor 2,000+ student developers a month on full-stack, AI/ML, and cloud builds',
+          'Work with organizers on technical infrastructure, developer blockers, and event logistics',
+          'Build sponsor demos for tools such as GitHub Copilot and Google Gemini',
+          'Design and host 6+ hours of workshops a month on data structures and ML'
+        ],
+        metrics: [
+          { value: '2,000+', label: 'Hackers / Month' },
+          { value: '5,000+', label: 'Workshop Reach' },
+          { value: '6h+', label: 'Taught Monthly' }
+        ]
+      },
+      ra: {
+        role: 'Resident Assistant',
+        company: 'UT San Antonio',
+        location: 'Chisholm Hall, San Antonio',
+        short: 'Aug 2026 - Present',
+        date: 'August 2026 - Present',
+        mission: 'Looking after a residence hall community of 150+ students.',
+        highlights: [
+          'Plan and advertise community programs',
+          'Cover night and weekend on-call shifts and respond to emergencies',
+          'Mediate roommate conflicts and connect residents with campus resources'
+        ]
       },
       pumps_swe: {
         role: 'Software Engineer Intern',
         company: 'Pumps of Houston',
         location: 'Houston, Texas',
+        short: 'May 2026 - Present',
         date: 'May 2026 - Present',
-        mission: 'Incoming 2026. <br><br> <a href="#" onclick="openModal(\'pumps\'); return false;" class="text-sage-500 hover:text-sage-600 underline">View previous IT Support Intern position</a>',
-        highlights: [],
-        metrics: [],
-        tech: []
+        mission: 'Building the software behind a pump distributor’s sales: finding bids, quoting them, and turning them into orders.',
+        highlights: [
+          'Built a bid-triage platform that grades about 45 public bids a month by reading spec PDFs with an LLM',
+          'Turned vendor quote PDFs into Acumatica ERP sales orders with per-customer pricing',
+          'Cut ERP invoice sync from 16.5 minutes to 80 seconds across 13,500+ invoices',
+          'Shipped a Next.js staff dashboard and customer portal over 41 Postgres tables',
+          'Linked every graded pump to its spec page with verified quotes and a cropped excerpt'
+        ],
+        metrics: [
+          { value: '80s', label: 'Sync, was 16.5m' },
+          { value: '13,500+', label: 'Invoices' },
+          { value: '2,300+', label: 'Tests' }
+        ],
+        tech: ['TypeScript', 'Next.js', 'PostgreSQL', 'Python', 'LLM Extraction', 'MCP', 'Acumatica'],
+        related: ['pumps', 'View previous IT Support Intern position']
       },
-      mda_future: {
-        role: 'Incoming',
+      rowdyhacks: {
+        role: 'Director',
+        company: 'RowdyHacks',
+        location: 'San Antonio, Texas',
+        short: 'Dec 2025 - Present',
+        date: 'December 2025 - Present (Co-Director until October 2026)',
+        mission: 'Running UTSA’s 24-hour hackathon, a year after it was my first one.',
+        highlights: [
+          'Raised $45,000+ from 10+ sponsors',
+          'Co-led five organizing teams for RowdyHacks XII',
+          'Lead PR, logistics, and sponsor relationships',
+          'Built the sponsor decks and impact report used for renewals'
+        ],
+        metrics: [
+          { value: '$45K+', label: 'Raised' },
+          { value: '10+', label: 'Sponsors' },
+          { value: '5', label: 'Teams' }
+        ]
+      },
+      utsa: {
+        role: 'AI/ML Research Assistant',
+        company: 'UT San Antonio',
+        location: 'Agency & Access Lab, San Antonio',
+        short: 'Oct 2025 - Present',
+        date: 'October 2025 - Present',
+        mission: 'Research on how people talk about AI, and how AI can teach without giving the answer away.',
+        highlights: [
+          'Built NLP pipelines over 1.7B+ text samples, mapping 10TB+ of Reddit data to the Gartner Hype Cycle',
+          'Made that corpus searchable with topic modeling and semantic search',
+          'Collected 3,354 posts and comments from 9 subreddits; BERTopic surfaced 28 themes in criticism of generative AI',
+          'Worked on a Socratic physics tutor for middle schoolers, backed by a matrix of common misconceptions (ICAART 2027)'
+        ],
+        metrics: [
+          { value: '1.7B+', label: 'Text Samples' },
+          { value: '10TB+', label: 'Data Analyzed' },
+          { value: '28', label: 'Themes Found' }
+        ],
+        tech: ['Python', 'NLP', 'BERTopic', 'Semantic Search', 'RAG', 'LLMs']
+      },
+      mitre: {
+        role: 'Systems Engineer Intern',
+        company: 'MITRE',
+        location: 'San Antonio, Texas',
+        short: 'June - Dec 2026',
+        date: 'June 2026 - December 2026',
+        mission: 'Automating model-based systems engineering.',
+        highlights: [
+          'Built a FastAPI and React pipeline that turns requirements documents and Cameo models into SysML v2',
+          'Converted a 2,994-element Cameo model into 822 lines of SysML v2 with 0 parser errors',
+          'Automated a deployed pipeline end to end in Python, removing the manual steps',
+          'Led the technical report comparing AI-generated and hand-built systems models'
+        ],
+        metrics: [
+          { value: '2,994', label: 'Model Elements' },
+          { value: '822', label: 'Lines of SysML' },
+          { value: '0', label: 'Parser Errors' }
+        ],
+        tech: ['Python', 'FastAPI', 'React', 'SysML v2', 'Cameo']
+      },
+      mda: {
+        role: 'Machine Learning Engineer Intern',
         company: 'MD Anderson Cancer Center',
         location: 'Houston, Texas',
-        date: 'Fall 2026',
-        mission: 'Returning to continue AI/ML research in medical imaging and cancer detection.',
+        short: 'Dec 2025 - Dec 2026',
+        date: 'December 2025 - December 2026 (AI/ML Research Intern until May 2026)',
+        mission: 'Teaching video models to read swallow studies, the moving X-rays used to assess how patients swallow.',
         highlights: [
-          'Continuing research in Head & Neck cancer detection',
-          'Expanding ML pipeline development',
-          'Further contributing to publications'
+          'Raised bolus-type classification accuracy from 63% to 96% (95% macro F1)',
+          'Trained and tuned I3D video models in PyTorch on A100 GPUs',
+          'Built the preprocessing pipeline for 277 swallow studies from 206 patients',
+          'Automated feature extraction and training, saving about 20 researcher hours a week',
+          'Co-authored the medRxiv preprint'
         ],
         metrics: [
-          { value: 'Fall', label: '2026' }
+          { value: '96%', label: 'Accuracy' },
+          { value: '2,752', label: 'Videos' },
+          { value: '~20h', label: 'Saved Weekly' }
         ],
-        tech: ['Python', 'PyTorch', 'Medical Imaging', 'ML']
-      },
-      pumps_future: {
-        role: 'Incoming Software Engineer Intern',
-        company: 'Pumps of Houston',
-        location: 'Houston, Texas',
-        date: 'May 2026',
-        mission: 'Transitioning from IT support to software engineering, building internal tools and automation.',
-        highlights: [
-          'Software engineering internship',
-          'Building internal automation tools',
-          'Full-stack development'
-        ],
-        metrics: [
-          { value: 'May', label: '2026' }
-        ],
-        tech: ['Python', 'JavaScript', 'React', 'Node.js']
+        tech: ['Python', 'PyTorch', 'I3D', 'scikit-learn', 'Medical Imaging']
       },
       bfi: {
         role: 'Software Engineer Intern',
         company: 'Better Futures Institute',
         location: 'San Antonio, Texas',
-        date: 'January 2026 - May 2026',
-        mission: 'Developing AI solutions for public infrastructure to expand services for San Antonio residents.',
+        short: 'Feb - May 2026',
+        date: 'February 2026 - May 2026',
+        mission: 'Making San Antonio’s public data easier to ask questions of.',
         highlights: [
-          'Developed AI solutions for public infrastructure on a 15-person team',
-          'Directed AI implementation, presented architecture to 100+ stakeholders',
-          'Resolved critical deployment bugs across production systems',
-          'Engineered predictive models automating pothole detection and community needs analysis',
-          'Reduced manual processing time by 34%'
+          'Built Python pipelines that clean census, CDC, 311, and unemployment data',
+          'Added response caching, query analytics, and call logging to a civic chatbot’s FastAPI backend',
+          'Wrote loaders for CDC PLACES, Census, and city open data, so answers link to their sources'
         ],
         metrics: [
-          { value: '15', label: 'Team Size' },
-          { value: '100+', label: 'Stakeholders' },
-          { value: '34%', label: 'Time Saved' }
+          { value: '2,021', label: 'RAG-Ready Rows' }
         ],
-        tech: ['Python', 'AI/ML', 'Data Analysis', 'FastAPI']
-      },
-      mda: {
-        role: 'AI/ML Research Intern',
-        company: 'MD Anderson Cancer Center',
-        location: 'Houston, Texas',
-        date: 'December 2025 - May 2026',
-        mission: 'Building ML imaging pipelines to improve cancer detection and diagnosis accuracy.',
-        highlights: [
-          'Built ML imaging pipelines for Head & Neck cancer detection (100GB+ datasets)',
-          'Raised accuracy from 63% to 97.23% on clinical deployment',
-          'Trained classification models in scikit-learn and PyTorch',
-          'Boosted accuracy by 10% across 5 research teams (50 researchers)',
-          'Automated feature extraction saving ~20 hours per week',
-          'Contributing to publication'
-        ],
-        metrics: [
-          { value: '97.23%', label: 'Accuracy' },
-          { value: '100GB+', label: 'Data Processed' },
-          { value: '20hrs', label: 'Saved Weekly' }
-        ],
-        tech: ['Python', 'PyTorch', 'scikit-learn', 'Medical Imaging']
-      },
-      utsa: {
-        role: 'AI/ML Research Assistant',
-        company: 'University of Texas San Antonio',
-        location: 'San Antonio, Texas',
-        date: 'October 2025 - Present',
-        mission: 'Advancing NLP research through large-scale text analysis and emerging technology mapping.',
-        highlights: [
-          'Optimized NLP pipelines processing 1.7B+ text samples',
-          'Developed topic modeling and semantic search systems',
-          'Led 10TB+ Reddit data analysis mapping emerging technologies to Gartner Hype Cycle',
-          'Co-authoring publication on technology trend analysis',
-          'Automated large-scale text analysis reducing manual review to near-instant retrieval'
-        ],
-        metrics: [
-          { value: '1.7B+', label: 'Text Samples' },
-          { value: '10TB+', label: 'Data Analyzed' },
-          { value: '1', label: 'Publication' }
-        ],
-        tech: ['Python', 'NLP', 'Topic Modeling', 'Semantic Search']
+        tech: ['Python', 'FastAPI', 'MongoDB', 'RAG', 'Groq']
       },
       pumps: {
         role: 'IT Support Intern',
         company: 'Pumps of Houston',
         location: 'Houston, Texas',
-        date: 'May - August 2025',
-        mission: 'Managing IT infrastructure and providing technical support across the organization. <br><br> <a href="#" onclick="openModal(\'pumps_swe\'); return false;" class="text-sage-500 hover:text-sage-600 underline">View current Software Engineer Intern position</a>',
+        short: 'May - Aug 2025',
+        date: 'May 2025 - August 2025',
+        mission: 'Managing IT infrastructure and providing technical support across the organization.',
         highlights: [
           'Administered 60+ user accounts, roles, and permissions in Active Directory',
-          'Maintained 0 security casualties throughout tenure',
-          'Provided Tier 1-Tier 2 technical support',
-          'Resolved 35+ tickets per week using Acumatica ERP System',
+          'Provided Tier 1 and Tier 2 technical support',
+          'Resolved 35+ tickets per week using Acumatica ERP',
           'Diagnosed hardware failures and secured network permissions'
         ],
         metrics: [
           { value: '60+', label: 'User Accounts' },
-          { value: '35+', label: 'Tickets/Week' },
-          { value: '0', label: 'Security Issues' }
+          { value: '35+', label: 'Tickets / Week' }
         ],
-        tech: ['Active Directory', 'Acumatica ERP', 'Networking', 'Hardware']
+        tech: ['Active Directory', 'Acumatica ERP', 'Networking', 'Hardware'],
+        related: ['pumps_swe', 'View current Software Engineer Intern position']
+      },
+      jhuapl: {
+        role: 'Cybersecurity Research Intern',
+        company: 'Johns Hopkins APL',
+        location: 'Baltimore, Maryland',
+        short: 'June - July 2023',
+        date: 'June 2023 - July 2023',
+        mission: 'Threat detection and red teaming in the Cyber Operations Mission Area.',
+        highlights: [
+          'Wrote host-based threat detection in Python on Linux and VMware, using Wireshark traffic to simulate advanced attackers',
+          'Ran penetration tests on IoT devices and wrote mitigations for the flaws found'
+        ],
+        tech: ['Python', 'Linux', 'VMware', 'Wireshark']
       }
     };
 
-    
+    function renderTimeline() {
+      document.getElementById('timeline-track').innerHTML = Object.entries(experienceData).map(([id, d]) => `
+        <div class="timeline-item-h ${d.incoming ? 'incoming' : ''}" data-experience="${id}" role="button" tabindex="0" aria-haspopup="dialog">
+          <div class="timeline-date">${d.short}${d.incoming ? ' · Incoming' : ''}</div>
+          <div class="timeline-dot-h"></div>
+          <div class="timeline-role">${d.role}</div>
+          <div class="timeline-company">${d.company}</div>
+          <div class="arrow-hint text-xs text-sage-500 mt-2">click to view</div>
+        </div>
+      `).join('');
+    }
+
+    // Fade only the edge that has more to show, and disable the arrow at either end
+    function syncTimelineEdges() {
+      const el = document.getElementById('timeline');
+      const max = el.scrollWidth - el.clientWidth;
+      const atStart = el.scrollLeft <= 2, atEnd = el.scrollLeft >= max - 2;
+      el.style.setProperty('--fade-l', atStart ? '0px' : '64px');
+      el.style.setProperty('--fade-r', atEnd ? '0px' : '64px');
+      document.getElementById('timeline-prev').disabled = atStart;
+      document.getElementById('timeline-next').disabled = atEnd;
+      document.getElementById('timeline-controls').style.display = max > 2 ? '' : 'none';
+    }
+
     // Modal functions
+    let modalReturnFocus = null;
+
     function openModal(experienceId) {
       const data = experienceData[experienceId];
       if (!data) return;
+      const { metrics = [], highlights = [], tech = [], related } = data;
+      const panel = document.getElementById('modal-panel');
+      if (!panel.classList.contains('active')) modalReturnFocus = document.activeElement;
 
       const content = document.getElementById('modal-content');
       content.innerHTML = `
         <div class="mb-1">
           <span class="text-xs font-medium text-sage-500 uppercase tracking-widest">${data.location}</span>
         </div>
-        <h3 class="text-2xl font-medium text-slate-900 mb-1">${data.role}</h3>
+        <h3 id="modal-title" class="text-2xl font-medium text-slate-900 mb-1">${data.role}</h3>
         <p class="text-sage-500 font-medium mb-1">${data.company}</p>
-        <p class="text-xs text-slate-400 mb-6">${data.date}</p>
+        <p class="text-xs text-slate-500 mb-6">${data.date}${data.incoming ? ' · Incoming' : ''}</p>
 
-        <div class="mb-6">
-          <p class="text-sm text-slate-600 leading-relaxed">${data.mission}</p>
-        </div>
+        <p class="text-sm text-slate-600 leading-relaxed">${data.mission}</p>
 
-        <div class="grid grid-cols-3 gap-3 mb-6">
-          ${data.metrics.map(m => `
+        ${metrics.length ? `
+        <div class="grid gap-3 mt-6" style="grid-template-columns: repeat(${metrics.length}, minmax(0, 1fr))">
+          ${metrics.map(m => `
             <div class="metric-card">
               <div class="text-xl font-semibold text-slate-900">${m.value}</div>
               <div class="text-[10px] uppercase tracking-wider text-sage-500">${m.label}</div>
             </div>
           `).join('')}
-        </div>
+        </div>` : ''}
 
-        <div class="mb-6">
+        ${highlights.length ? `
+        <div class="mt-6">
           <h4 class="text-xs font-medium text-slate-400 uppercase tracking-widest mb-3">Contributions</h4>
           <ul class="space-y-2">
-            ${data.highlights.map(h => `
+            ${highlights.map(h => `
               <li class="flex items-start gap-2 text-sm text-slate-600">
                 <span class="w-1.5 h-1.5 rounded-full bg-sage-500 mt-1.5 shrink-0"></span>
-                ${h}
+                <span>${h}</span>
               </li>
             `).join('')}
           </ul>
-        </div>
+        </div>` : ''}
 
-        <div>
+        ${tech.length ? `
+        <div class="mt-6">
           <h4 class="text-xs font-medium text-slate-400 uppercase tracking-widest mb-3">Tech Stack</h4>
           <div class="flex flex-wrap gap-2">
-            ${data.tech.map(t => `<span class="tech-tag">${t}</span>`).join('')}
+            ${tech.map(t => `<span class="tech-tag">${t}</span>`).join('')}
           </div>
-        </div>
+        </div>` : ''}
+
+        ${related ? `
+        <button type="button" onclick="openModal('${related[0]}')" class="mt-6 text-sm text-sage-500 hover:text-sage-600 underline underline-offset-[0.2em]">${related[1]}</button>` : ''}
       `;
 
       document.getElementById('modal-overlay').classList.add('active');
@@ -650,18 +795,22 @@
 
       // GSAP animation
       gsap.fromTo('#modal-panel',
-        { opacity: 0, scale: 0.95, y: 10 },
-        { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: 'power2.out' }
+        { opacity: 0, scale: 0.97, y: 10 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.25, ease: 'power2.out' }
       );
+      panel.scrollTop = 0;
+      document.getElementById('modal-close').focus({ preventScroll: true });
     }
 
     function closeModal() {
+      if (!document.getElementById('modal-panel').classList.contains('active')) return;
       gsap.to('#modal-panel', {
-        opacity: 0, scale: 0.95, y: 10, duration: 0.2, ease: 'power2.in',
+        opacity: 0, scale: 0.97, y: 10, duration: 0.2, ease: 'power2.in',
         onComplete: () => {
           document.getElementById('modal-overlay').classList.remove('active');
           document.getElementById('modal-panel').classList.remove('active');
           document.body.style.overflow = '';
+          if (modalReturnFocus) modalReturnFocus.focus({ preventScroll: true });
         }
       });
     }
@@ -684,73 +833,122 @@
       null: '#94a3b8'
     };
 
-    // GitHub username
+    // Projects
+    // Curated copy for the repos worth explaining. Keys are repo names (project.html?name=<key>).
+    // Anything public on GitHub that is not listed here still shows up under "More on GitHub".
+    // Keep in step with PROJECTS in project.html.
     const GITHUB_USERNAME = 'cayden-h';
-    let allProjects = [];
+    const PROJECTS = {
+      Radar: {
+        title: 'Radar', featured: true, lang: 'Python',
+        summary: 'A home camera that stays physically shut until it has a reason to look, and can prove that reason to 911.',
+        award: '1st Best UI/UX, VTHacks 14', tags: ['Swift', 'Python', 'Gemini']
+      },
+      LarpCity: {
+        title: 'Larp City', featured: true, lang: 'TypeScript',
+        summary: 'A pixel-art city where you live out your finances from 22 to retirement, then rewind the choices you regret.',
+        award: 'Capital One winner, HackRice 16', tags: ['TypeScript', 'PixiJS', 'Gemini']
+      },
+      Vision: {
+        title: 'Vision', featured: true, lang: 'JavaScript',
+        summary: 'Drop a pin on a lot and see what you could build there: zoning, floor plans, structure, and cost in one view.',
+        award: 'Red Bull Basement national finalist', tags: ['React', 'Three.js', 'FastAPI']
+      },
+      'Cyber-Net': {
+        title: 'Cyber Net', featured: true, lang: 'Python',
+        summary: 'Ranks a network’s weaknesses by how likely they are to be exploited, then writes the attack playbook to test them.',
+        award: '1st Best Cyber Hack, RowdyHacks XI', tags: ['React', 'Python', 'MITRE ATT&CK']
+      },
+      stochastic: {
+        title: 'Stochastic', featured: true, lang: 'Python',
+        summary: 'AI agents merge an acquired company’s books into the buyer’s, and ask a person only when a line is unclear.',
+        note: 'Cal Hacks 13.0', tags: ['Python', 'Next.js', 'Claude']
+      },
+      HackUTD: {
+        title: 'Underdog', featured: true, lang: 'TypeScript', owner: 'matthewthomasbeck',
+        summary: 'A drone and robot dog concept for finding survivors in rubble and guiding rescuers to them through smart glasses.',
+        note: 'HackUTD 2026', tags: ['SpacetimeDB', 'Nemotron', 'Even G2']
+      },
+      Weave: {
+        title: 'Weave', lang: 'TypeScript', owner: 'envezdezeke',
+        summary: 'Turns a worry into a hedge built from real prediction markets'
+      },
+      TidalHacks: { title: 'Pipely', lang: 'TypeScript', summary: 'Matches pipeline inspections across years to catch growing corrosion' },
+      converter: { title: 'Converter', lang: 'TypeScript', summary: 'Offline macOS file converter where nothing leaves your machine' },
+      'exzell-scrabblebot': { title: 'ScrabbleBot', lang: 'TypeScript', summary: 'Bot for a letter-auction word game on SpacetimeDB' },
+      ResearchLab: { title: 'ResearchBridge', lang: 'HTML', summary: 'Helps undergraduates new to research find professors, grants, and a plan' },
+      'EasyPark-UTSA': { title: 'EasyPark', lang: 'HTML', summary: 'Parking made easier at UT San Antonio' }
+    };
 
-    // Fetch GitHub repos
+    const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const projectUrl = (name) => `project.html?name=${encodeURIComponent(name)}`;
+    const starIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+    const stars = (n) => n > 0 ? `<span class="flex items-center gap-1 text-xs text-slate-400" aria-label="${n} stars">${starIcon}${n}</span>` : '';
+
+    // Featured cards are static, so they show even when GitHub is slow or rate-limited.
+    function renderFeatured() {
+      document.getElementById('projects-featured').innerHTML = Object.entries(PROJECTS)
+        .filter(([, p]) => p.featured)
+        .map(([name, p]) => `
+          <a href="${projectUrl(name)}" class="project-card group">
+            <span class="flex items-center justify-between gap-3">
+              <span class="text-lg text-slate-900 group-hover:text-sage-600 transition-colors">${esc(p.title)}</span>
+              <span data-stars="${esc(name)}"></span>
+            </span>
+            <span class="text-xs font-medium mt-1 ${p.award ? 'text-sage-500' : 'text-slate-400'}">${esc(p.award || p.note)}</span>
+            <span class="text-sm text-slate-500 leading-relaxed mt-3 mb-5">${esc(p.summary)}</span>
+            <span class="flex flex-wrap gap-1.5 mt-auto">${p.tags.map(t => `<span class="tech-tag">${esc(t)}</span>`).join('')}</span>
+          </a>`).join('');
+    }
+
+    function renderMore(repos) {
+      const live = new Map(repos.map(r => [r.name, r]));
+      const rows = [
+        ...Object.keys(PROJECTS).filter(n => !PROJECTS[n].featured),
+        ...repos.map(r => r.name).filter(n => !(n in PROJECTS))
+      ].map(name => {
+        const p = PROJECTS[name] || {}, r = live.get(name) || {};
+        return { name, title: p.title || name, summary: p.summary || r.description || '', lang: r.language || p.lang, stars: r.stargazers_count || 0 };
+      });
+
+      document.getElementById('projects-list').innerHTML = rows.map(r => `
+        <a href="${projectUrl(r.name)}" class="project-item group flex items-center justify-between gap-4 py-3 px-4 -mx-4 rounded-lg hover:bg-sage-500/5 transition-colors">
+          <span class="min-w-0 sm:flex sm:items-baseline sm:gap-4">
+            <span class="block shrink-0 sm:w-36 truncate text-slate-800 group-hover:text-sage-600 transition-colors">${esc(r.title)}</span>
+            <span class="clamp-2 text-sm text-slate-500">${esc(r.summary)}</span>
+          </span>
+          <span class="flex items-center gap-3 shrink-0">
+            ${stars(r.stars)}
+            ${r.lang ? `<span class="hidden sm:flex items-center gap-1.5 text-xs text-slate-400"><span class="lang-dot" style="background: ${langColors[r.lang] || langColors.null}"></span>${esc(r.lang)}</span>` : ''}
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-sage-500 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </span>
+        </a>`).join('');
+
+      document.querySelectorAll('[data-stars]').forEach(el => {
+        el.innerHTML = stars((live.get(el.dataset.stars) || {}).stargazers_count || 0);
+      });
+      if (repos.length) ScrollTrigger.refresh();
+    }
+
     async function fetchGitHubRepos() {
       try {
-        const response = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`);
-        const repos = await response.json();
-
-        // Filter and sort repos
-        allProjects = repos
-          .filter(repo => !repo.fork && repo.name !== 'Website' && !repo.name.toLowerCase().includes('neetcode'))
-          .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
-
-        renderProjects();
+        const res = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`);
+        if (!res.ok) throw new Error(`GitHub API returned ${res.status}`);
+        const repos = await res.json();
+        renderMore(repos.filter(r => !r.fork && r.name !== 'Website' && !r.name.toLowerCase().includes('neetcode')));
       } catch (error) {
-        console.error('Failed to fetch repos:', error);
-        document.getElementById('projects-list').innerHTML = `
-          <div class="py-8 text-slate-400 text-sm">Failed to load projects</div>
-        `;
+        console.warn('Showing the saved project list:', error);
       }
     }
 
-    // Render projects as simple list
-    function renderProjects() {
-      const list = document.getElementById('projects-list');
-
-      list.innerHTML = allProjects.map((repo, index) => `
-        <a href="project.html?name=${repo.name}" class="project-item group flex items-center justify-between py-3 px-4 -mx-4 rounded-lg hover:bg-sage-500/5 transition-colors">
-          <span class="text-slate-800 group-hover:text-sage-600 transition-colors truncate">${repo.name}</span>
-          <div class="flex items-center gap-3 shrink-0">
-            ${repo.stargazers_count > 0 ? `
-              <span class="flex items-center gap-1 text-xs text-slate-400">
-                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                </svg>
-                ${repo.stargazers_count}
-              </span>
-            ` : ''}
-            <svg class="w-4 h-4 text-slate-300 group-hover:text-sage-500 group-hover:translate-x-1 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-            </svg>
-          </div>
-        </a>
-      `).join('');
-
-      // Store project data for page generation
-      window.projectsData = allProjects;
-
-      // Animate items in
-      gsap.fromTo('.project-item',
-        { opacity: 0, x: -10 },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 0.3,
-          stagger: 0.05,
-          ease: 'power2.out'
-        }
-      );
-    }
-
-    
     // GSAP Animations
     document.addEventListener('DOMContentLoaded', () => {
       gsap.registerPlugin(ScrollTrigger);
+      renderTimeline();
+      renderFeatured();
+      renderMore([]);
 
       // Hero animation
       gsap.from('.hero-content', {
@@ -794,12 +992,37 @@
           y: 20,
           duration: 0.5,
           ease: 'power2.out',
-          delay: i * 0.1,
+          delay: Math.min(i, 5) * 0.08,
           scrollTrigger: {
             trigger: '.timeline-h',
             start: 'top 85%'
           }
         });
+      });
+
+      gsap.from('.about-content', {
+        opacity: 0,
+        y: 20,
+        duration: 0.8,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: '.about-content', start: 'top 85%' }
+      });
+
+      gsap.from('.publication', {
+        opacity: 0,
+        y: 20,
+        duration: 0.6,
+        stagger: 0.1,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: '#publications', start: 'top 75%' }
+      });
+
+      gsap.from('#projects-featured', {
+        opacity: 0,
+        y: 20,
+        duration: 0.6,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: '#projects-featured', start: 'top 85%' }
       });
 
       // Contact section
@@ -817,13 +1040,33 @@
       // Fetch GitHub repos
       fetchGitHubRepos();
 
+      // Sections are rendered by script, so land on index.html#work etc. once they exist
+      addEventListener('load', () => {
+        const target = location.hash && document.getElementById(location.hash.slice(1));
+        if (target) target.scrollIntoView({ behavior: 'instant' });
+      });
+
       // Timeline click handlers
       document.querySelectorAll('.timeline-item-h').forEach(item => {
         item.addEventListener('click', () => {
           const experienceId = item.dataset.experience;
           openModal(experienceId);
         });
+        item.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          openModal(item.dataset.experience);
+        });
       });
+
+      // Timeline scrolling
+      const timeline = document.getElementById('timeline');
+      const page = (dir) => timeline.scrollBy({ left: dir * 660, behavior: 'smooth' });
+      document.getElementById('timeline-prev').addEventListener('click', () => page(-1));
+      document.getElementById('timeline-next').addEventListener('click', () => page(1));
+      timeline.addEventListener('scroll', syncTimelineEdges, { passive: true });
+      addEventListener('resize', syncTimelineEdges);
+      syncTimelineEdges();
 
       // Modal close handlers
       document.getElementById('modal-close').addEventListener('click', closeModal);

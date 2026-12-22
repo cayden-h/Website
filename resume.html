@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume | Cayden</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/icon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/brand/icon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/icon-180.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#E6D9C1">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Space Grotesk', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            sand: '#E8E4DE',
+            slate: {
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+              600: '#475569',
+              500: '#64748b',
+              400: '#94a3b8',
+              300: '#cbd5e1',
+            },
+            sage: {
+              300: '#a3b18a',
+              400: '#7f9172',
+              500: '#588157',
+              600: '#3a5a40',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { cursor: default; }
+    a, a * { cursor: pointer; }
+    :focus-visible { outline: 2px solid #588157; outline-offset: 4px; border-radius: 8px; }
+
+    body {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      background: #FAF8F5;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .link-hover {
+      position: relative;
+    }
+    .link-hover::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: currentColor;
+      transition: width 0.3s ease;
+    }
+    .link-hover:hover::after {
+      width: 100%;
+    }
+
+    .btn { transition: scale 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; }
+    .btn:active { scale: 0.97; }
+
+    .page {
+      position: relative;
+      aspect-ratio: 612 / 792;
+      background: #fff;
+      border: 1px solid rgb(15 23 42 / 0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px -18px rgb(15 23 42 / 0.25);
+    }
+    .page canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    /* Invisible text over the canvas, so the resume can be selected, searched and read aloud */
+    .textLayer {
+      position: absolute;
+      inset: 0;
+      overflow: clip;
+      line-height: 1;
+      text-size-adjust: none;
+      forced-color-adjust: none;
+      transform-origin: 0 0;
+    }
+    .textLayer span, .textLayer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+    .textLayer span.markedContent { top: 0; height: 0; }
+    .textLayer ::selection { background: rgb(88 129 87 / 0.3); }
+    .hiddenCanvasElement { display: none; } /* pdf.js measures fonts in it */
+    .page-link { position: absolute; border-radius: 3px; }
+    .page-link:hover { background: rgb(88 129 87 / 0.14); }
+  </style>
+</head>
+
+<body class="min-h-screen">
+  <!-- Navigation -->
+  <nav class="fixed top-5 left-3 right-3 sm:left-5 sm:right-5 z-50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-5 py-3 bg-white/70 backdrop-blur-md rounded-full border border-sand/60 shadow-sm">
+      <div class="flex items-center justify-between">
+        <a href="index.html" class="text-[13px] sm:text-sm font-medium tracking-wide text-slate-800 hover:text-sage-500 transition-colors">cayden</a>
+        <div class="flex items-center gap-3 sm:gap-6">
+          <a href="index.html#experience" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">experience</a>
+          <a href="index.html#work" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">work</a>
+          <a href="events.html" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">events</a>
+          <a href="index.html#contact" class="hidden sm:inline text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">contact</a>
+          <a href="resume.html" aria-current="page" class="text-[13px] sm:text-sm text-sage-500 font-medium link-hover transition-colors">resume</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-24">
+    <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 mb-8">
+      <div>
+        <h1 class="text-3xl font-light text-slate-900">Resume</h1>
+        <p class="text-sm text-slate-500 mt-2">Also on <a href="https://www.linkedin.com/in/cayden-hutcheson110/" target="_blank" rel="noopener" class="text-sage-600 underline decoration-sage-600/30 hover:decoration-sage-600 underline-offset-[0.2em] transition-colors">LinkedIn</a>.</p>
+      </div>
+      <div class="flex gap-3">
+        <a href="resume.pdf" target="_blank" class="btn px-4 py-2.5 text-sm rounded-lg bg-white text-slate-700 hover:border-sage-500" style="border: 1px solid rgb(15 23 42 / 0.12)">Open PDF</a>
+        <a href="resume.pdf" download="Cayden-Hutcheson-Resume.pdf" class="btn px-4 py-2.5 text-sm rounded-lg bg-slate-900 text-white hover:bg-slate-800" style="border: 1px solid transparent">Download</a>
+      </div>
+    </div>
+
+    <div id="pages" class="space-y-6"><div class="page" aria-hidden="true"></div></div>
+    <p id="fallback" class="hidden text-slate-600">The preview didn’t load. <a href="resume.pdf" class="text-sage-600 underline underline-offset-[0.2em]">Open the PDF</a> instead.</p>
+  </main>
+
+  <!-- Renders resume.pdf itself, so replacing that one file updates this page -->
+  <script type="module">
+    const CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+    const pagesEl = document.getElementById('pages');
+
+    async function renderPage(pdfjs, pdf, n) {
+      const page = await pdf.getPage(n);
+      const base = page.getViewport({ scale: 1 });
+      const el = pagesEl.children[n - 1];
+      el.style.aspectRatio = `${base.width} / ${base.height}`;
+
+      // draw at the widest the page is ever shown, so resizing never blurs it
+      const drawn = page.getViewport({ scale: (864 / base.width) * Math.max(2, Math.min(devicePixelRatio, 3)) });
+      const canvas = document.createElement('canvas');
+      canvas.width = drawn.width;
+      canvas.height = drawn.height;
+      canvas.setAttribute('aria-hidden', 'true');
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport: drawn }).promise;
+
+      const textLayer = document.createElement('div');
+      textLayer.className = 'textLayer';
+      el.append(canvas, textLayer);
+      await new pdfjs.TextLayer({ textContentSource: page.streamTextContent(), container: textLayer, viewport: base }).render();
+      // pdf.js sizes the text for scale 1; scale the whole layer to the size on screen
+      textLayer.style.width = `${base.width}px`;
+      textLayer.style.height = `${base.height}px`;
+      textLayer.style.setProperty('--scale-factor', 1);
+      new ResizeObserver(() => { textLayer.style.transform = `scale(${el.clientWidth / base.width})`; }).observe(el);
+
+      for (const a of await page.getAnnotations()) {
+        if (a.subtype !== 'Link' || !a.url) continue;
+        const [x1, y1, x2, y2] = pdfjs.Util.normalizeRect(base.convertToViewportRectangle(a.rect));
+        const link = document.createElement('a');
+        link.className = 'page-link';
+        link.href = a.url;
+        if (/^https?:/.test(a.url)) { link.target = '_blank'; link.rel = 'noopener'; }
+        link.setAttribute('aria-label', a.url.replace(/^(https?:\/\/(www\.)?|mailto:|tel:)/, ''));
+        link.style.cssText = `left:${x1 / base.width * 100}%;top:${y1 / base.height * 100}%;width:${(x2 - x1) / base.width * 100}%;height:${(y2 - y1) / base.height * 100}%`;
+        el.append(link);
+      }
+    }
+
+    try {
+      const pdfjs = await import(`${CDN}pdf.min.mjs`);
+      // a worker script must be same-origin, so wrap the CDN one
+      pdfjs.GlobalWorkerOptions.workerSrc = URL.createObjectURL(
+        new Blob([`import '${CDN}pdf.worker.min.mjs';`], { type: 'text/javascript' }));
+      const pdf = await pdfjs.getDocument('resume.pdf').promise;
+      pagesEl.innerHTML = Array.from({ length: pdf.numPages }, (_, i) =>
+        `<section class="page" aria-label="Page ${i + 1} of ${pdf.numPages}"></section>`).join('');
+      for (let n = 1; n <= pdf.numPages; n++) await renderPage(pdfjs, pdf, n);
+    } catch (error) {
+      console.warn('Could not render the resume:', error);
+      pagesEl.remove();
+      document.getElementById('fallback').classList.remove('hidden');
+    }
+  </script>
+
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>

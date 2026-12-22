@@ -201,55 +201,127 @@
       color: #475569;
     }
 
-    .photo-zoom { cursor: zoom-in; }
+    /* Photo strip: every photo keeps its own shape, nothing is cropped */
+    .strip { position: relative; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .strip:focus-visible { outline: 2px solid #588157; outline-offset: 4px; border-radius: 16px; }
+    .strip-track { display: flex; align-items: center; width: max-content; will-change: transform; }
+    .strip-slide { flex-shrink: 0; cursor: grab; }
+    .strip.dragging .strip-slide { cursor: grabbing; }
+    .strip-slide img { display: block; pointer-events: none; -webkit-user-drag: none; }
+
+    #detail .strip.many { -webkit-mask: linear-gradient(90deg, transparent, black 10% 90%, transparent); mask: linear-gradient(90deg, transparent, black 10% 90%, transparent); }
+    #detail .strip-track { height: clamp(220px, min(50dvh, 72vw), 560px); gap: 14px; }
+    #detail .strip-slide { opacity: 0.45; transition: opacity 250ms ease-out; }
+    #detail .strip-slide.active { opacity: 1; cursor: zoom-in; }
+    #detail .strip.dragging .strip-slide { cursor: grabbing; }
+    #detail .strip-slide img {
+      width: auto;
+      height: auto;
+      max-width: min(78vw, 860px);
+      max-height: clamp(220px, min(50dvh, 72vw), 560px);
+      border-radius: 16px;
+      border: 1px solid rgb(15 23 42 / 0.1);
+      background: #fff;
+    }
+
+    .round-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid rgb(15 23 42 / 0.12);
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: scale 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out, opacity 150ms ease-out;
+    }
+    .round-btn::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
+    .round-btn:hover { border-color: #588157; color: #588157; }
+    .round-btn:active, .thumb:active, .person[href]:active { scale: 0.97; }
+    .round-btn:disabled { opacity: 0.35; pointer-events: none; }
+
+    .thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 4px; scrollbar-width: none; }
+    .thumbs::-webkit-scrollbar { display: none; }
+    .thumb {
+      flex-shrink: 0;
+      width: 68px;
+      height: 50px;
+      padding: 3px;
+      border-radius: 10px;
+      box-shadow: 0 0 0 1px rgb(15 23 42 / 0.1);
+      opacity: 0.65;
+      transition: scale 150ms ease-out, opacity 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 7px; }
+    .thumb:hover { opacity: 1; }
+    .thumb[aria-current="true"] { opacity: 1; box-shadow: 0 0 0 2px #588157; }
+    .thumb:focus-visible, .round-btn:focus-visible, .person:focus-visible { outline: 2px solid #588157; outline-offset: 2px; }
+
+    .person {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1px solid rgb(15 23 42 / 0.1);
+      border-radius: 12px;
+      transition: scale 150ms ease-out, border-color 150ms ease-out;
+    }
+    .person[href]:hover { border-color: #588157; }
+    .person-initials {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgb(88 129 87 / 0.12);
+      color: #3a5a40;
+      font-size: 12px;
+      font-weight: 500;
+    }
 
     #lightbox {
       position: fixed;
       inset: 0;
       z-index: 60;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(6px);
+      background: rgb(15 23 42 / 0.92);
       opacity: 0;
       visibility: hidden;
     }
-    #lightbox img {
-      max-width: min(90vw, 1100px);
-      max-height: 84vh;
-      border-radius: 16px;
-      border: 1px solid rgba(250, 248, 245, 0.25);
-      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.45);
-      background: #fff;
-    }
-    .lb-btn {
-      position: absolute;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: rgba(250, 248, 245, 0.92);
-      border: 1px solid #E8E4DE;
-      color: #334155;
+    #lightbox .strip, #lightbox .strip-track { height: 100%; }
+    #lightbox .strip-slide {
+      width: 100vw;
+      height: 100dvh;
+      padding: 72px 16px 96px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s ease;
     }
-    .lb-btn:hover { border-color: #588157; color: #588157; }
-    .lb-btn:disabled { opacity: 0.35; pointer-events: none; }
-    #lb-close { top: 24px; right: 24px; }
-    #lb-prev { left: 24px; top: 50%; transform: translateY(-50%); }
-    #lb-next { right: 24px; top: 50%; transform: translateY(-50%); }
-    #lb-count {
+    #lightbox .strip-slide img {
+      max-width: min(100%, 1400px);
+      max-height: 100%;
+      border-radius: 12px;
+      background: #fff;
+    }
+    @media (min-width: 640px) { #lightbox .strip-slide { padding-inline: 88px; } }
+    #lightbox .round-btn { position: absolute; width: 42px; height: 42px; background: rgb(250 248 245 / 0.94); }
+    #lb-close { top: 20px; right: 20px; }
+    #lb-prev { left: 24px; top: calc(50% - 21px); }
+    #lb-next { right: 24px; top: calc(50% - 21px); }
+    @media (max-width: 639px) { #lb-prev, #lb-next { display: none !important; } }
+    #lb-caption {
       position: absolute;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      color: rgba(250, 248, 245, 0.9);
+      inset: auto 24px 32px;
+      text-align: center;
+      font-size: 14px;
+      color: rgb(250 248 245 / 0.95);
+      pointer-events: none;
     }
+    #lb-count { display: block; margin-top: 4px; font-size: 12px; color: rgb(250 248 245 / 0.65); font-variant-numeric: tabular-nums; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -269,16 +341,16 @@
   <div class="vignette"></div>
 
   <!-- Navigation -->
-  <nav class="hud fixed top-5 left-5 right-5">
-    <div class="max-w-4xl mx-auto px-5 py-3 bg-white/70 backdrop-blur-md rounded-full border border-sand/60 shadow-sm">
+  <nav class="hud fixed top-5 left-3 right-3 sm:left-5 sm:right-5">
+    <div class="max-w-4xl mx-auto px-4 sm:px-5 py-3 bg-white/70 backdrop-blur-md rounded-full border border-sand/60 shadow-sm">
       <div class="flex items-center justify-between">
-        <a href="index.html" class="text-sm font-medium tracking-wide text-slate-800 link-hover">cayden</a>
-        <div class="flex items-center gap-6">
-          <a href="index.html#experience" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">experience</a>
-          <a href="index.html#work" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">work</a>
-          <a href="events.html" class="text-sm text-sage-500 font-medium link-hover transition-colors">events</a>
-          <a href="index.html#contact" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">contact</a>
-          <a href="resume.pdf" target="_blank" class="text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">resume</a>
+        <a href="index.html" class="text-[13px] sm:text-sm font-medium tracking-wide text-slate-800 link-hover">cayden</a>
+        <div class="flex items-center gap-3 sm:gap-6">
+          <a href="index.html#experience" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">experience</a>
+          <a href="index.html#work" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">work</a>
+          <a href="events.html" class="text-[13px] sm:text-sm text-sage-500 font-medium link-hover transition-colors">events</a>
+          <a href="index.html#contact" class="hidden sm:inline text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">contact</a>
+          <a href="resume.html" class="text-[13px] sm:text-sm text-slate-500 hover:text-slate-900 link-hover transition-colors">resume</a>
         </div>
       </div>
     </div>
@@ -311,22 +383,16 @@
 
   <!-- Detail page (animated in on card tap) -->
   <div id="detail">
-    <div class="detail-inner max-w-3xl mx-auto px-6 pt-28 pb-24"></div>
+    <div class="detail-inner max-w-3xl mx-auto px-6 pt-10 pb-24"></div>
   </div>
 
   <!-- Lightbox (enlarged photo view) -->
-  <div id="lightbox">
-    <img id="lb-img" src="" alt="">
-    <button id="lb-close" class="lb-btn" aria-label="Close photo">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-    </button>
-    <button id="lb-prev" class="lb-btn" aria-label="Previous photo">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-    </button>
-    <button id="lb-next" class="lb-btn" aria-label="Next photo">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-    </button>
-    <span id="lb-count"></span>
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <div class="strip"><div class="strip-track"></div></div>
+    <button id="lb-close" class="round-btn" aria-label="Close photo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <button id="lb-prev" class="round-btn" aria-label="Previous photo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button id="lb-next" class="round-btn" aria-label="Next photo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    <p id="lb-caption" aria-live="polite"><span id="lb-text"></span><span id="lb-count"></span></p>
   </div>
 
   <!-- Loader -->
@@ -337,7 +403,173 @@
 
   <script>
     // Event data
+    // People → public profiles. Only links the person published themselves, or that Cayden supplied.
+    // A LinkedIn link wins over the others; a name with no entry renders as plain text.
+    const PEOPLE = {
+      'Tri Nguyen': { linkedin: 'https://www.linkedin.com/in/tri-nguyen2/', devpost: 'https://devpost.com/Tringuyen2007' },
+      'Eric Lee': { linkedin: 'https://www.linkedin.com/in/eric-lee-sunghyun', devpost: 'https://devpost.com/ericlee1305' },
+      'Josie Sauceda': { linkedin: 'https://www.linkedin.com/in/josie-sauceda/', devpost: 'https://devpost.com/josiesauceda', github: 'https://github.com/josiesauceda' },
+      'Matthew Beck': { linkedin: 'https://www.linkedin.com/in/matthewthomasbeck/', devpost: 'https://devpost.com/matthewthomasbeck' },
+      'Camille Rivera': { linkedin: 'https://www.linkedin.com/in/camille-louise-rivera/', devpost: 'https://devpost.com/camiicatt', github: 'https://github.com/camiicatt' },
+      'Ezekiel Galvez': { devpost: 'https://devpost.com/envezdezeke', github: 'https://github.com/envezdezeke' },
+      'Nolan Chatten': { linkedin: 'https://www.linkedin.com/in/nolan-chatten-5433ab324/', devpost: 'https://devpost.com/Canadian599xx' },
+      'Brendan DeFillippo': { linkedin: 'https://www.linkedin.com/in/brendan-defillippo-1a2116354/', devpost: 'https://devpost.com/brendan-defillippo' },
+      'Anudeep Bonagiri': { linkedin: 'https://www.linkedin.com/in/anudeep-bonagiri/', devpost: 'https://devpost.com/anudeep-bonagiri', github: 'https://github.com/anudeep-bonagiri' },
+      'Chloe Simon': { linkedin: 'https://www.linkedin.com/in/chloe-simon-870279382/' },
+      'Vivianna Rivera': { linkedin: 'https://www.linkedin.com/in/vivianna-rivera/' },
+      'Blaise King': { linkedin: 'https://www.linkedin.com/in/blaise-king-219a4727b/' },
+      'Maria Pitts': { linkedin: 'https://www.linkedin.com/in/maria-pitts/' },
+      'Vian Chen': { linkedin: 'https://www.linkedin.com/in/vian-chen/' },
+    };
+
+    // photos: [file name without .jpg, caption], stored in assets/events/<key>/
+    const photoSrc = (id, photo) => `assets/events/${id}/${photo[0]}.jpg`;
+
     const events = {
+      cscure2026: {
+        title: 'CS-CURE Symposium',
+        type: 'research',
+        date: 'December 1, 2026',
+        location: 'UT San Antonio',
+        status: 'Poster',
+        photos: [
+          ['talking', 'Walking a visitor through the poster'],
+          ['poster', 'With the poster at the symposium'],
+          ['poster-full', 'The poster itself']
+        ],
+        description: 'Presented “Low-Rank KV-Cache Compression in Hybrid State Space and Attention Language Models”, a proposed controlled study of whether two ways to shrink a language model’s memory use stack: compressing the attention cache, and swapping most attention layers for state space layers.',
+        highlights: [
+          'Solo research poster and paper for UTSA’s course-based research program',
+          'Matched 24M-parameter models that differ only in layer mix',
+          'Baseline built, with the first training stage up next'
+        ],
+        techStack: ['PyTorch', 'Mamba-2', 'Multi-head Latent Attention'],
+        teammates: [],
+        links: {}
+      },
+      ubc2026: {
+        title: 'UBC Hackathon',
+        type: 'hackathon',
+        date: 'November 12-20, 2026',
+        location: 'University Blockchain Conference, Austin',
+        status: 'Participant',
+        photos: [
+          ['title-card', 'Weave'],
+          ['home', 'Type a worry, get a hedge'],
+          ['bought', 'A basket right after buying it'],
+          ['portfolio', 'The portfolio view, with each leg tracked'],
+          ['how-it-works', 'How a basket is priced'],
+          ['contract', 'The contract on Arc testnet']
+        ],
+        description: 'Built Weave, which turns a worry into a hedge. Type what you are worried about and it builds one token from real Gemini prediction markets that pays out leg by leg, instead of the all-or-nothing payout of a parlay.',
+        highlights: [
+          'Each token is backed by up to $1 of USDC on the Arc testnet',
+          'If two of three equally weighted worries happen, two thirds of the payout lands',
+          'Live prices and results from Gemini’s public prediction market data',
+          'Verified ERC-1155 contract'
+        ],
+        techStack: ['Next.js', 'TypeScript', 'Solidity', 'Hardhat', 'Circle USDC', 'Groq'],
+        teammates: ['Ezekiel Galvez'],
+        links: { devpost: 'https://devpost.com/software/weave-vr5ci7', github: 'https://github.com/envezdezeke/Weave' }
+      },
+      elf2026: {
+        title: 'Honors Learning Fair',
+        type: 'research',
+        date: 'November 18, 2026',
+        location: 'UTSA Student Union',
+        status: 'Poster',
+        photos: [
+          ['poster', 'Presenting Neurolink'],
+          ['talking', 'Mid-explanation'],
+          ['poster-full', 'The poster'],
+          ['brain-maps', 'Predicted brain response at the strongest moment of two lectures'],
+          ['how-it-works', 'From a video clip to 20,484 points on the cortex']
+        ],
+        description: 'Presented Neurolink at the UTSA Honors College Experiential Learning Fair. It runs first-person lecture videos through Meta’s TRIBE v2 brain model to predict how a viewer’s brain would respond, so instructors can see which parts of a lecture hold attention.',
+        highlights: [
+          'Tested on videos from two of my own computer science courses',
+          'Predicts activity at 20,484 points on the cortex, once per second',
+          'Started as an EEG headset, then became a software-only project'
+        ],
+        techStack: ['Python', 'TRIBE v2', 'V-JEPA 2', 'Google Colab'],
+        teammates: [],
+        links: {}
+      },
+      hackutd2026: {
+        title: 'HackUTD: Zero Day',
+        type: 'hackathon',
+        date: 'November 7-8, 2026',
+        location: 'UT Dallas',
+        status: 'Participant',
+        photos: [
+          ['team', 'Team 65 at the judging table'],
+          ['robot-dog', 'The robot dog, mid-build'],
+          ['title-card', 'Underdog'],
+          ['glasses', 'Looking through the smart glasses']
+        ],
+        description: 'Prototyped Underdog, a drone and robot dog team for disaster search and rescue. The design: the drone scouts from above, the dog goes into the rubble to find people by heat and check their breathing, and rescuers wearing smart glasses are pointed to whoever needs help most.',
+        highlights: [
+          'Shared live board where no survivor is dropped until a person confirms them',
+          'Critical score from breathing, body heat, and how buried someone is',
+          'Rescuer view designed for Even Realities G2 glasses',
+          'SpacetimeDB as the entire backend'
+        ],
+        techStack: ['TypeScript', 'Python', 'C++', 'SpacetimeDB', 'NVIDIA Nemotron', 'Raspberry Pi', 'Even G2'],
+        teammates: ['Matthew Beck', 'Eric Lee', 'Camille Rivera'],
+        links: { devpost: 'https://devpost.com/software/hackutd-name-pending', github: 'https://github.com/matthewthomasbeck/HackUTD' }
+      },
+      calhacks2026: {
+        title: 'Cal Hacks 13.0',
+        type: 'hackathon',
+        date: 'October 23-25, 2026',
+        location: 'Palace of Fine Arts, San Francisco',
+        status: 'Participant',
+        photos: [
+          ['team', 'The team with Stochastic'],
+          ['palace', 'Outside the Palace of Fine Arts'],
+          ['stage', 'The main stage'],
+          ['title-card', 'Stochastic'],
+          ['venue', 'The hacking floor from above'],
+          ['booth', 'At the sponsor booths'],
+          ['ui-review', 'The review screen, where a person signs off'],
+          ['golden-gate', 'Golden Gate Bridge']
+        ],
+        description: 'Built Stochastic, which merges an acquired company’s books into the buyer’s. Four AI agents map the accounts and ask a person only about the lines that are unclear. The agents never do the math: plain code does, so every number can be traced.',
+        highlights: [
+          'Four agents with a human answering only the unclear cases',
+          'Demoed on Kewaunee Scientific’s $55M purchase of Nu Aire',
+          'Checks the combined company against its loan limits',
+          'Web and desktop app'
+        ],
+        techStack: ['Python', 'FastAPI', 'Next.js', 'Three.js', 'Electron', 'Claude', 'Factory Droid SDK', 'Tiger Cloud'],
+        teammates: ['Tri Nguyen', 'Eric Lee', 'Josie Sauceda'],
+        links: { devpost: 'https://devpost.com/software/stochastic', github: 'https://github.com/cayden-h/stochastic' }
+      },
+      rowdyhacks2026: {
+        title: 'RowdyHacks XII',
+        type: 'organizer',
+        date: 'October 3-4, 2026',
+        location: 'UTSA, San Antonio',
+        status: 'Co-Director',
+        photos: [
+          ['organizers', 'The organizing team'],
+          ['on-stage', 'On stage'],
+          ['schedule', 'Going over the schedule'],
+          ['crew', 'The crew behind the desk'],
+          ['challenge', 'A sponsor challenge, explained'],
+          ['checkin', 'Saturday morning, before hacking started'],
+          ['awards', 'Closing ceremony']
+        ],
+        description: 'A year after RowdyHacks was my first hackathon, I helped run it. As Co-Director I worked on sponsors, logistics, and PR for the 24-hour event. I am now Director for RowdyHacks XIII.',
+        highlights: [
+          '98 projects submitted',
+          '42 judges and 18 winning projects',
+          'Co-led five organizing teams'
+        ],
+        techStack: [],
+        teammates: [],
+        links: { website: 'https://rowdyhacks.org' }
+      },
       vthacks2026: {
         title: 'VTHacks 14',
         type: 'hackathon',
@@ -345,11 +577,14 @@
         location: 'Virginia Tech, Blacksburg',
         status: '1st Best UI/UX · 2nd Best Use of ANS',
         photos: [
-          'assets/events/vthacks2026/prizes.jpg',
-          'assets/events/vthacks2026/team.jpg',
-          'assets/events/vthacks2026/radar-awards.jpg',
-          'assets/events/vthacks2026/vthx.jpg',
-          'assets/events/vthacks2026/cafe.jpg'
+          ['prizes', 'Prizes in hand'],
+          ['team', 'In front of the stage'],
+          ['godaddy', 'Picking up the Agent Name Service award'],
+          ['radar-awards', 'Radar on the big screen'],
+          ['vthx', 'With the VTHacks letters'],
+          ['workspace', 'Where Radar got built'],
+          ['how-it-works', 'How Radar works'],
+          ['cafe', 'Recovering at a cafe after']
         ],
         description: 'Built Radar, a home security system that only watches when it has a reason to, and can prove to 911 that it had one. WiFi Channel State Information detects motion, a servo pulls a physical shield off the camera lens, and a Gemini vision agent narrates the room to the resident\'s Apple Watch in about three seconds. Radar never calls 911 on its own: the resident starts the incident, then a caller agent talks to the dispatcher in plain English using only claims it can cryptographically verify.',
         highlights: [
@@ -370,11 +605,15 @@
         location: 'Rice University, Houston',
         status: '1st Place - Capital One',
         photos: [
-          'assets/events/hackrice2026/winners.jpg',
-          'assets/events/hackrice2026/title-card.jpg',
-          'assets/events/hackrice2026/city.jpg',
-          'assets/events/hackrice2026/welcome.jpg',
-          'assets/events/hackrice2026/sammy.jpg'
+          ['stage', 'On stage with the winning team'],
+          ['title-card', 'Larp City'],
+          ['handshake', 'Accepting the Capital One prize'],
+          ['winners', 'See you next year'],
+          ['city', 'One of the hand-made cities'],
+          ['laptops', 'Title screen, late at night'],
+          ['welcome', 'The opening screen'],
+          ['sammy', 'Sammy, the narrator'],
+          ['boardwalk', 'A break by the water']
         ],
         description: 'Built Larp City, a pixel-art city sim where you live out your own financial life from 22 to retirement. Sammy, a voiced owl narrator, walks you through your starting salary, debt, credit card, and retirement accounts, then time runs day by day through market crashes, car breakdowns, and life events that pause the game and make you decide. At the end you can rewind to any past decision on the same seeded market and see what would have worked.',
         highlights: [
@@ -388,6 +627,30 @@
         teammates: ['Tri Nguyen', 'Eric Lee', 'Josie Sauceda'],
         links: { devpost: 'https://devpost.com/software/temp-6yaocn', github: 'https://github.com/cayden-h/LarpCity' }
       },
+      hackcon2026: {
+        title: 'MLH Hackcon',
+        type: 'conference',
+        date: 'August 21-23, 2026',
+        location: 'Camp Pontiac, New York',
+        status: null,
+        photos: [
+          ['canoe', 'UTSA and Virginia Tech, one canoe'],
+          ['bus', 'Just off the bus'],
+          ['banner', 'At the Hackcon banner'],
+          ['mic', 'On the mic'],
+          ['texas', 'The whole camp'],
+          ['doorway', 'In the matching bucket hats'],
+          ['session', 'In a session']
+        ],
+        description: 'Major League Hacking’s summer camp for hackathon organizers. Three days of sessions, canoes, and trading notes with organizers from other schools before RowdyHacks XII.',
+        highlights: [
+          'Represented RowdyHacks',
+          'Became an MLH Coach the next month'
+        ],
+        techStack: [],
+        teammates: ['Tri Nguyen'],
+        links: { website: 'https://hackcon.mlh.io' }
+      },
       toyota2026: {
         title: 'Toyota Innovation Lab',
         type: 'competition',
@@ -395,9 +658,13 @@
         location: 'Toyota Motor North America HQ, Plano',
         status: null,
         photos: [
-          'assets/events/toyota2026/welcome-dinner.jpg',
-          'assets/events/toyota2026/team-plan.jpg',
-          'assets/events/toyota2026/circulation-gate.jpg'
+          ['team', 'Team Plan on demo day'],
+          ['welcome-dinner', 'Welcome dinner with the scholars'],
+          ['campus', 'Toyota headquarters, Plano'],
+          ['team-plan', 'Working session'],
+          ['late-work', 'Finishing the prototype at the hotel'],
+          ['circulation-gate', 'Circulation Gate, the prototype'],
+          ['mirror', 'One for the mirror']
         ],
         description: 'The Toyota x Rainbow PUSH Innovation Lab, the competition stage of the 2026 Rainbow PUSH Jesse L. Jackson Sr. Fellows Scholarship. Twenty scholars split into four teams, one per Toyota sustainability pillar, with a two-day remote sprint and a live prototype demo to Toyota leaders at headquarters in Plano. I was the SymOperator for Team Plan, whose prompt asked how Toyota could demand rigorous sustainability commitments at new business intake while making ESG impact easier, not harder, for teams to articulate. We built Circulation Gate: a program cannot pass intake without a committed end-of-life recovery route, backed by a number, a source, and a named owner, and a weak plan is priced onto the program\'s own P&L instead of rejected.',
         highlights: [
@@ -417,12 +684,11 @@
         location: 'Southern Methodist University, Dallas',
         status: '4th Place',
         photos: [
-          'assets/events/smudatafest2026/img-6951.jpg',
-          'assets/events/smudatafest2026/img-6957.jpg',
-          'assets/events/smudatafest2026/trinme.jpg',
-          'assets/events/smudatafest2026/img-1465.jpg',
-          'assets/events/smudatafest2026/img-1464.jpg',
-          'assets/events/smudatafest2026/results.jpg'
+          ['img-6951', 'The team at SMU'],
+          ['img-6957', 'On the stairs'],
+          ['trinme', 'Badges on'],
+          ['img-1464', 'One more'],
+          ['results', 'The judges’ note']
         ],
         description: 'Competed in a 48-hour datathon at SMU, analyzing datasets with over 10 million rows. One of my first datathons, working with complex real-world data I had never encountered before.',
         highlights: [
@@ -436,23 +702,29 @@
       },
       redbull2026: {
         title: 'Red Bull Basement',
-        type: 'hackathon',
+        type: 'competition',
         date: 'May 7-9, 2026',
         location: 'Detroit, Michigan',
         status: 'National Finalist',
         photos: [
-          'assets/events/redbull2026/pic-w-eric.jpg',
-          'assets/events/redbull2026/vision-team.jpg',
-          'assets/events/redbull2026/redbull.jpg'
+          ['pitch', 'Pitching Vision at the national final'],
+          ['finalists', 'The US national finalists'],
+          ['vision-booth', 'The Vision demo booth'],
+          ['arrival', 'Day one in Detroit'],
+          ['team', 'Dressed up for dinner'],
+          ['pic-w-eric', 'With Eric'],
+          ['friends', 'Between pitches'],
+          ['vision-team', 'Back home, before the trip'],
+          ['redbull', 'The email that started it']
         ],
-        description: 'Selected as a National Finalist for the Red Bull Basement global innovation competition. Competing against teams from across the country to solve real-world problems through technology.',
+        description: 'Took Vision, the land feasibility platform we started at HackAI, to the US national final in Detroit. Eric and I pitched it on stage to the judges and ran a demo booth for the other finalists and guests.',
         highlights: [
-          'National Finalist out of hundreds of applicants',
-          'Pitched innovative solution to panel of judges',
-          'Networked with entrepreneurs and industry leaders'
+          'One of 15 US teams, picked from about 24,000 applicants',
+          'Pitched live on stage at the national final',
+          'Demoed a working prototype at our own booth'
         ],
         techStack: ['Python', 'React', 'AI/ML'],
-        teammates: [],
+        teammates: ['Eric Lee', 'Tri Nguyen'],
         links: { website: 'https://vision-sixtyfourandten.replit.app/' }
       },
       rowdyhacks2025: {
@@ -462,13 +734,13 @@
         location: 'UTSA, San Antonio',
         status: '1st Place - Best Cyber Hack',
         photos: [
-          'assets/events/rowdyhacks2025/cybernet-2.jpg',
-          'assets/events/rowdyhacks2025/cybernet-1.jpg',
-          'assets/events/rowdyhacks2025/cybernet-3.jpg',
-          'assets/events/rowdyhacks2025/cybernet-4.jpg',
-          'assets/events/rowdyhacks2025/scr-1.jpg',
-          'assets/events/rowdyhacks2025/scr-2.jpg',
-          'assets/events/rowdyhacks2025/cisco.jpg'
+          ['winners', 'On stage with the prizes'],
+          ['cybernet-2', 'The network map'],
+          ['cybernet-3', 'Vulnerabilities ranked by exploit risk'],
+          ['cybernet-4', 'The mitigation view'],
+          ['cybernet-1', 'Ready to scan'],
+          ['cisco', 'The test network'],
+          ['room', 'The hacking room']
         ],
         description: 'At my very first hackathon, we took home 1st place in the Best Cyber Hack category. We created Cyber Net, an AI-powered offensive security orchestrator that scores network vulnerabilities by exploitation risk using MITRE ATT&CK, EPSS, CVSS, and KEV, then automatically builds multi-step attack playbooks with runnable shell commands.',
         highlights: [
@@ -489,22 +761,13 @@
         location: 'Texas A&M University',
         status: 'Participant',
         photos: [
-          'assets/events/tidalhack2026/tidal.jpg',
-          'assets/events/tidalhack2026/model.jpg',
-          'assets/events/tidalhack2026/scr-01.jpg',
-          'assets/events/tidalhack2026/scr-02.jpg',
-          'assets/events/tidalhack2026/scr-03.jpg',
-          'assets/events/tidalhack2026/scr-04.jpg',
-          'assets/events/tidalhack2026/scr-05.jpg',
-          'assets/events/tidalhack2026/scr-06.jpg',
-          'assets/events/tidalhack2026/scr-07.jpg',
-          'assets/events/tidalhack2026/scr-08.jpg',
-          'assets/events/tidalhack2026/scr-09.jpg',
-          'assets/events/tidalhack2026/scr-10.jpg',
-          'assets/events/tidalhack2026/scr-11.jpg',
-          'assets/events/tidalhack2026/scr-12.jpg',
-          'assets/events/tidalhack2026/scr-13.jpg',
-          'assets/events/tidalhack2026/scr-14.jpg'
+          ['tidal', 'With the Tidal mascot'],
+          ['scr-01', 'Pipely'],
+          ['scr-06', 'Inspection runs lined up against each other'],
+          ['scr-07', 'Matched anomalies'],
+          ['scr-03', 'Datasets and alignment jobs'],
+          ['scr-09', 'How each signal is weighted'],
+          ['model', 'Notes on training and scoring']
         ],
         description: 'Built Pipely, an AI-assisted pipeline integrity platform designed to align inline inspection (ILI) data across multiple inspection runs, enabling engineers to detect growing defects before they become failures (costing ~$500M+). Pipely solves the alignment problem by matching anomalies across years, tracking corrosion growth, and providing standards-based integrity insights.',
         highlights: [
@@ -525,9 +788,9 @@
         location: 'UT Dallas',
         status: 'Participant',
         photos: [
-          'assets/events/hackai2026/mg-3684.jpg',
-          'assets/events/hackai2026/img-6667.jpg',
-          'assets/events/hackai2026/img-6674.jpg'
+          ['img-6674', 'The team at the table'],
+          ['img-6667', 'Demoing Vision'],
+          ['mg-3684', 'With Eric']
         ],
         description: 'Built Vision, an AI-powered land feasibility intelligence platform that lets you go from floor plan to full financial analysis in minutes. Drop a pin on a map and Vision pulls zoning context, computes constraints, auto-generates floor plans, and provides feasibility scores with ARV, cost per SF, and market trends.',
         highlights: [
@@ -540,7 +803,7 @@
         ],
         techStack: ['React 18', 'TypeScript', 'Three.js', 'Leaflet', 'Clerk', 'FastAPI', 'Python', 'Node.js', 'PostgreSQL', 'MongoDB', 'Gradient Boosting', 'KMeans', 'Gemini Pro'],
         teammates: ['Eric Lee', 'Tri Nguyen'],
-        links: { devpost: 'https://devpost.com/software/vision-r9xtib', github: 'https://github.com/ExzellTv/Vision', demo: 'https://youtu.be/dzXc5HgBJGU', vlog: 'https://youtu.be/y3u-b0vnD3Q' }
+        links: { devpost: 'https://devpost.com/software/vision-r9xtib', github: 'https://github.com/cayden-h/Vision', demo: 'https://youtu.be/dzXc5HgBJGU', vlog: 'https://youtu.be/y3u-b0vnD3Q' }
       },
       hackutd2025: {
         title: 'HackUTD 2025',
@@ -549,10 +812,10 @@
         location: 'UT Dallas',
         status: 'Participant',
         photos: [
-          'assets/events/hackutd2025/img-6164.jpg',
-          'assets/events/hackutd2025/img-6170.jpg',
-          'assets/events/hackutd2025/img-6162.jpg',
-          'assets/events/hackutd2025/img-6140.jpg'
+          ['img-6164', 'The team'],
+          ['img-6170', 'Sync, running'],
+          ['img-6140', 'Outside the venue'],
+          ['img-6162', 'The drive home']
         ],
         description: 'Built Sync, an adaptive AI that combines T-Mobile\'s data, sentiment, and network health to help engineers act proactively instead of reactively. It monitors live reviews, network metrics, and API feeds, detects anomalies, predicts issues, and simulates the best repair plan before anyone notices a problem.',
         highlights: [
@@ -566,6 +829,19 @@
         teammates: ['Anudeep Bonagiri'],
         links: { devpost: 'https://devpost.com/software/sync-ai-gltbhz', youtube: 'https://youtu.be/sskMo1zCaXM' }
       },
+      dell2026: {
+        title: 'Excel with Dell',
+        type: 'competition',
+        date: 'February - April 2026',
+        location: '',
+        status: '2nd Place',
+        photos: [],
+        description: 'An eight-week Dell program with mentors from the company, ending in a team case competition. Our team took second place.',
+        highlights: ['2nd Place, case competition'],
+        techStack: [],
+        teammates: [],
+        links: {}
+      },
       integralbee2026: {
         title: 'Integral Bee',
         type: 'competition',
@@ -573,9 +849,9 @@
         location: '',
         status: null,
         photos: [
-          'assets/events/integralbee2026/integral-bee.jpg'
+          ['integral-bee', 'After the bee']
         ],
-        description: 'Competed in an integral bee — head-to-head, rapid-fire integral solving against other students.',
+        description: 'Competed in an integral bee: head-to-head, rapid-fire integral solving against other students.',
         highlights: [],
         techStack: [],
         teammates: [],
@@ -699,11 +975,11 @@
       x.stroke();
 
       x.textBaseline = 'alphabetic';
-      // type — sage, uppercase, tracked
+      // type: sage, uppercase, tracked
       x.fillStyle = PALETTE.sage500;
       x.font = '500 19px "Space Grotesk"';
       x.fillText(ev.type.toUpperCase().split('').join(' '), 30, IMG_H + 42);
-      // date — right aligned
+      // date: right aligned
       x.fillStyle = PALETTE.slate400;
       x.font = '400 19px "Space Grotesk"';
       x.textAlign = 'right';
@@ -713,7 +989,7 @@
       x.fillStyle = PALETTE.slate900;
       x.font = '500 34px "Space Grotesk"';
       x.fillText(ev.title, 30, IMG_H + 90);
-      // status — sage, right aligned
+      // status: sage, right aligned
       if (ev.status) {
         x.fillStyle = PALETTE.sage600;
         x.font = '400 18px "Space Grotesk"';
@@ -746,7 +1022,7 @@
       // up to 4 distinct photos per event rotate across its repeated cards
       const SPHERE_PHOTOS = 4;
       const photoSets = await Promise.all(eventIds.map((id) =>
-        Promise.all((events[id].photos || []).slice(0, SPHERE_PHOTOS).map(loadImage))
+        Promise.all((events[id].photos || []).slice(0, SPHERE_PHOTOS).map((p) => loadImage(photoSrc(id, p))))
       ));
 
       const materialSets = eventIds.map((id, i) => {
@@ -781,8 +1057,11 @@
         }
       });
 
+      // events.html#<key> opens that event straight away (linked from the project pages)
+      const linked = meshes.find((m) => m.userData.id === decodeURIComponent(location.hash.slice(1)));
+
       // intro: cards bloom in
-      if (!reduceMotion) {
+      if (!reduceMotion && !linked) {
         meshes.forEach((m) => {
           m.scale.setScalar(0.001);
           gsap.to(m.scale, {
@@ -798,6 +1077,11 @@
         autoAlpha: 0, duration: 0.6, delay: 0.2,
         onComplete: () => document.getElementById('loader').remove(),
       });
+      if (linked) {
+        interacted = true;
+        gsap.set('#hint', { autoAlpha: 0 });
+        openDetail(linked);
+      }
     }
 
     // ---------- look controls (drag + lenis-style easing) ----------
@@ -840,7 +1124,7 @@
       if (!dragging) return;
       dragging = false;
       stage.classList.remove('dragging');
-      // momentum — keep gliding, the lerp eases it out
+      // momentum: keep gliding, the lerp eases it out
       targetLon -= velX * DRAG_SENS * 9;
       targetLat += velY * DRAG_SENS * 9;
       targetLat = THREE.MathUtils.clamp(targetLat, -LAT_LIMIT, LAT_LIMIT);
@@ -893,31 +1177,65 @@
       if (hit) openDetail(hit);
     }
 
+    const slidesHTML = (id, photos) => photos.map((p, i) =>
+      `<figure class="strip-slide" data-i="${i}"><img src="${photoSrc(id, p)}" alt="${p[1]}" draggable="false"></figure>`).join('');
+
+    function personHTML(name) {
+      const p = PEOPLE[name] || {};
+      const [label, url] = p.linkedin ? ['LinkedIn', p.linkedin] : p.devpost ? ['Devpost', p.devpost] : p.github ? ['GitHub', p.github] : [];
+      const initials = name.split(' ').map((w) => w[0]).join('');
+      const inner = `
+        <span class="person-initials" aria-hidden="true">${initials}</span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm text-slate-800 truncate">${name}</span>
+          ${label ? `<span class="block text-xs text-slate-500">${label}</span>` : ''}
+        </span>
+        ${url ? '<svg class="text-slate-400 flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>' : ''}`;
+      return url
+        ? `<a class="person" href="${url}" target="_blank" rel="noopener">${inner}</a>`
+        : `<div class="person">${inner}</div>`;
+    }
+
     function detailHTML(ev, id) {
       const links = ev.links || {};
       const photos = ev.photos || [];
       return `
-        <button id="detail-back" class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-sage-600 transition-colors mb-10">
+        <button id="detail-back" class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-sage-600 transition-colors mb-6">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
           back to the sphere
         </button>
-        <div class="mb-8">
+        <div class="mb-6">
           <span class="text-xs font-medium text-sage-500 uppercase tracking-wider">${ev.type}</span>
-          <h2 class="text-4xl font-light text-slate-900 mt-3">${ev.title}</h2>
-          <p class="text-slate-500 mt-2">${[ev.location, ev.date].filter(Boolean).join(' · ')}</p>
-          ${ev.status ? `<span class="inline-block mt-4 px-3 py-1 bg-sage-500/10 text-sage-600 text-sm rounded-full">${ev.status}</span>` : ''}
+          <h2 class="text-4xl font-light text-slate-900 mt-1">${ev.title}</h2>
+          <p class="text-slate-500 mt-1">${[ev.location, ev.date].filter(Boolean).join(' · ')}</p>
+          ${ev.status ? `<span class="inline-block mt-3 px-3 py-1 bg-sage-500/10 text-sage-600 text-sm rounded-full">${ev.status}</span>` : ''}
         </div>
         ${photos.length ? `
-          <div class="rounded-2xl overflow-hidden border border-sand/60 mb-8 bg-white">
-            <img src="${photos[0]}" alt="${ev.title}" data-photo-idx="0" class="photo-zoom w-full max-h-[26rem] object-cover">
+          <div id="viewer" class="relative left-1/2 w-screen max-w-6xl -translate-x-1/2 mb-10">
+            <div class="strip ${photos.length > 1 ? 'many' : ''}" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Photos from ${ev.title}">
+              <div class="strip-track">${slidesHTML(id, photos)}</div>
+            </div>
+            <div class="max-w-3xl mx-auto px-6 mt-4">
+              <div class="flex items-center justify-between gap-4 min-h-[36px]">
+                <p class="text-sm text-slate-600" aria-live="polite" id="viewer-caption"></p>
+                ${photos.length > 1 ? `
+                  <div class="flex items-center gap-3 flex-shrink-0">
+                    <span id="viewer-count" class="text-xs text-slate-500 tabular-nums"></span>
+                    <button id="viewer-prev" class="round-btn" aria-label="Previous photo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                    <button id="viewer-next" class="round-btn" aria-label="Next photo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+                  </div>` : ''}
+              </div>
+              ${photos.length > 1 ? `
+                <div class="thumbs mt-3 -mx-1" id="viewer-thumbs">
+                  ${photos.map((p, i) => `<button class="thumb" data-i="${i}" aria-label="Photo ${i + 1}: ${p[1]}"><img src="${photoSrc(id, p)}" alt="" loading="lazy"></button>`).join('')}
+                </div>` : ''}
+            </div>
           </div>` : ''}
         <p class="text-slate-600 mb-8 leading-relaxed">${ev.description}</p>
-        ${photos.length > 1 ? `
+        ${ev.teammates && ev.teammates.length ? `
           <div class="mb-8">
-            <h3 class="text-sm font-medium text-slate-900 mb-3">Photos</h3>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-              ${photos.slice(1).map((p, i) => `<img src="${p}" loading="lazy" alt="${ev.title}" data-photo-idx="${i + 1}" class="photo-zoom w-full h-40 object-cover rounded-xl border border-sand/60 bg-white">`).join('')}
-            </div>
+            <h3 class="text-sm font-medium text-slate-900 mb-3">${ev.type === 'conference' ? 'Went with' : 'Teammates'}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${ev.teammates.map(personHTML).join('')}</div>
           </div>` : ''}
         ${ev.highlights && ev.highlights.length ? `
           <div class="mb-8">
@@ -934,13 +1252,6 @@
           <div class="mb-8">
             <h3 class="text-sm font-medium text-slate-900 mb-3">Technologies</h3>
             <div class="flex flex-wrap gap-2">${ev.techStack.map(t => `<span class="tag">${t}</span>`).join('')}</div>
-          </div>` : ''}
-        ${ev.teammates && ev.teammates.length ? `
-          <div class="mb-8">
-            <h3 class="text-sm font-medium text-slate-900 mb-3">Teammates</h3>
-            <div class="flex flex-wrap gap-2">
-              ${ev.teammates.map(m => `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sage-500/10 text-sage-700 text-sm rounded-full">${m}</span>`).join('')}
-            </div>
           </div>` : ''}
         ${Object.values(links).some(Boolean) ? `
           <div class="pt-6 border-t border-sand/60">
@@ -988,6 +1299,7 @@
       detail.querySelector('.detail-inner').innerHTML = detailHTML(ev, id);
       detail.scrollTop = 0;
       document.getElementById('detail-back').addEventListener('click', closeDetail);
+      mountViewer(ev);
 
       gsap.to(detail, { autoAlpha: 1, duration: 0.55, delay: 0.55, ease: 'power2.out' });
       gsap.fromTo('#detail .detail-inner > *',
@@ -1002,7 +1314,10 @@
 
       gsap.to('#detail', {
         autoAlpha: 0, duration: 0.45, ease: 'power2.in',
-        onComplete: () => { document.querySelector('#detail .detail-inner').innerHTML = ''; },
+        onComplete: () => {
+          if (viewer) { viewer.destroy(); viewer = null; }
+          document.querySelector('#detail .detail-inner').innerHTML = '';
+        },
       });
       gsap.to(mesh.position, { x: home.x, y: home.y, z: home.z, duration: 0.9, delay: 0.15, ease: 'power3.inOut' });
       gsap.to(mesh.scale, { x: 1, y: 1, z: 1, duration: 0.9, delay: 0.15, ease: 'power3.inOut' });
@@ -1012,52 +1327,219 @@
       gsap.delayedCall(0.9, () => { locked = false; activeMesh = null; });
     }
 
-    // ---------- lightbox ----------
-    const lightbox = document.getElementById('lightbox');
-    const lbImg = document.getElementById('lb-img');
-    let lbPhotos = [], lbIdx = 0, lbOpen = false;
+    // ---------- photo strip (detail viewer and lightbox share it) ----------
+    // The active photo sits centred. Dragging follows the finger, resists past either end,
+    // and lets go into a spring that keeps the release velocity.
+    function createStrip(root, { onChange, onTap }) {
+      const track = root.querySelector('.strip-track');
+      const slides = [...track.children];
+      const OMEGA = (2 * Math.PI) / 0.5; // critically damped spring, about half a second
+      let index = 0, x = 0, v = 0, raf = 0, last = 0, drag = null, placed = false;
 
-    function lbShow(i) {
-      lbIdx = (i + lbPhotos.length) % lbPhotos.length;
-      lbImg.src = lbPhotos[lbIdx];
-      document.getElementById('lb-count').textContent = `${lbIdx + 1} / ${lbPhotos.length}`;
-      const nav = lbPhotos.length > 1 ? 'flex' : 'none';
-      document.getElementById('lb-prev').style.display = nav;
-      document.getElementById('lb-next').style.display = nav;
-      gsap.fromTo(lbImg, { scale: 0.96, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'power2.out' });
+      const restX = (i) => root.clientWidth / 2 - (slides[i].offsetLeft + slides[i].offsetWidth / 2);
+      const paint = () => { track.style.transform = `translate3d(${x}px, 0, 0)`; };
+
+      function tick(now) {
+        const dt = Math.min((now - last) / 1000, 1 / 30);
+        last = now;
+        const d = x - restX(index);
+        v += (-OMEGA * OMEGA * d - 2 * OMEGA * v) * dt;
+        x += v * dt;
+        if (Math.abs(x - restX(index)) < 0.3 && Math.abs(v) < 5) {
+          x = restX(index); v = 0; raf = 0; paint();
+          return;
+        }
+        paint();
+        raf = requestAnimationFrame(tick);
+      }
+
+      function settle(jump) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        if (jump || reduceMotion) { x = restX(index); v = 0; paint(); return; }
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+
+      function go(i, jump = false) {
+        const next = Math.max(0, Math.min(slides.length - 1, i));
+        if (next !== index || !placed) {
+          index = next;
+          placed = true;
+          slides.forEach((s, n) => s.classList.toggle('active', n === index));
+          onChange(index);
+        }
+        settle(jump);
+      }
+
+      const abort = new AbortController();
+      const on = (el, type, fn, opts = {}) => el.addEventListener(type, fn, { ...opts, signal: abort.signal });
+
+      on(root, 'pointerdown', (e) => {
+        if (e.button) return;
+        cancelAnimationFrame(raf);
+        raf = 0;
+        drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, from: x, lastX: e.clientX, lastT: e.timeStamp, moved: 0, target: e.target };
+        v = 0;
+      });
+      on(root, 'pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY));
+        if (drag.moved < 7) return;
+        if (!root.hasPointerCapture(e.pointerId)) root.setPointerCapture(e.pointerId);
+        root.classList.add('dragging');
+        const max = restX(0), min = restX(slides.length - 1);
+        let to = drag.from + e.clientX - drag.startX;
+        const over = to > max ? to - max : to < min ? to - min : 0;
+        if (over) to -= over - Math.sign(over) * 120 * (1 - 1 / (Math.abs(over) / 220 + 1));
+        const dt = e.timeStamp - drag.lastT;
+        if (dt > 0) v = 0.7 * ((e.clientX - drag.lastX) / dt) * 1000 + 0.3 * v;
+        drag.lastX = e.clientX;
+        drag.lastT = e.timeStamp;
+        x = to;
+        paint();
+      });
+      const release = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const { moved, target, lastT } = drag;
+        drag = null;
+        root.classList.remove('dragging');
+        if (e.type === 'pointercancel') { v = 0; settle(); return; }
+        if (moved < 7) {
+          settle();
+          const slide = target.closest('.strip-slide');
+          const i = slide ? +slide.dataset.i : -1;
+          if (i >= 0 && i !== index) go(i);
+          else onTap(i, e);
+          return;
+        }
+        if (e.timeStamp - lastT > 80) v = 0; // held still before letting go
+        const landing = x + v * 0.18;
+        const nearest = slides.reduce((best, _, i) =>
+          Math.abs(restX(i) - landing) < Math.abs(restX(best) - landing) ? i : best, 0);
+        go(nearest);
+      };
+      on(root, 'pointerup', release);
+      on(root, 'pointercancel', release);
+
+      // sideways trackpad swipe: one photo per gesture
+      let wheelAt = 0;
+      on(root, 'wheel', (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        const quiet = e.timeStamp - wheelAt > 140;
+        wheelAt = e.timeStamp;
+        if (quiet && Math.abs(e.deltaX) > 2) go(index + Math.sign(e.deltaX));
+      }, { passive: false });
+
+      // photos have their own widths, so re-centre as they load and on resize
+      const resize = new ResizeObserver(() => { if (!drag && !raf) settle(true); });
+      resize.observe(root);
+      resize.observe(track);
+
+      return {
+        go,
+        get index() { return index; },
+        destroy() { abort.abort(); resize.disconnect(); cancelAnimationFrame(raf); },
+      };
     }
 
-    function openLightbox(photos, i) {
-      if (!photos.length) return;
-      lbPhotos = photos;
-      lbOpen = true;
-      lbShow(i);
-      gsap.to(lightbox, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' });
+    // ---------- detail viewer ----------
+    let viewer = null;
+
+    function mountViewer(ev) {
+      if (viewer) { viewer.destroy(); viewer = null; }
+      const root = document.querySelector('#viewer .strip');
+      if (!root) return;
+      const photos = ev.photos;
+      const byId = (id) => document.getElementById(id);
+      const thumbs = byId('viewer-thumbs');
+
+      viewer = createStrip(root, {
+        onTap: (i) => { if (i >= 0) openLightbox(i); },
+        onChange: (i) => {
+          byId('viewer-caption').textContent = photos[i][1];
+          if (photos.length < 2) return;
+          byId('viewer-count').textContent = `${i + 1} / ${photos.length}`;
+          byId('viewer-prev').disabled = i === 0;
+          byId('viewer-next').disabled = i === photos.length - 1;
+          [...thumbs.children].forEach((t, n) => t.setAttribute('aria-current', n === i));
+          const t = thumbs.children[i];
+          thumbs.scrollTo({ left: t.offsetLeft - thumbs.offsetLeft - (thumbs.clientWidth - t.offsetWidth) / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+        },
+      });
+      viewer.go(0, true);
+      if (photos.length < 2) return;
+      byId('viewer-prev').addEventListener('click', () => viewer.go(viewer.index - 1));
+      byId('viewer-next').addEventListener('click', () => viewer.go(viewer.index + 1));
+      thumbs.addEventListener('click', (e) => {
+        const t = e.target.closest('.thumb');
+        if (t) viewer.go(+t.dataset.i);
+      });
+    }
+
+    // ---------- lightbox ----------
+    const lightbox = document.getElementById('lightbox');
+    const lbPrev = document.getElementById('lb-prev');
+    const lbNext = document.getElementById('lb-next');
+    let lb = null;
+
+    function openLightbox(i) {
+      const id = activeMesh.userData.id;
+      const photos = events[id].photos;
+      lightbox.querySelector('.strip-track').innerHTML = slidesHTML(id, photos);
+      lb = createStrip(lightbox.querySelector('.strip'), {
+        onTap: (_, e) => {
+          // a tap beside the photo closes; a tap on it does nothing
+          const img = lightbox.querySelector('.strip-slide.active img').getBoundingClientRect();
+          const inside = e.clientX >= img.left && e.clientX <= img.right && e.clientY >= img.top && e.clientY <= img.bottom;
+          if (!inside) closeLightbox();
+        },
+        onChange: (n) => {
+          document.getElementById('lb-text').textContent = photos[n][1];
+          document.getElementById('lb-count').textContent = photos.length > 1 ? `${n + 1} / ${photos.length}` : '';
+          lbPrev.disabled = n === 0;
+          lbNext.disabled = n === photos.length - 1;
+        },
+      });
+      lbPrev.style.display = lbNext.style.display = photos.length > 1 ? '' : 'none';
+      lb.go(i, true);
+      gsap.killTweensOf([lightbox, '#lightbox .strip']);
+      gsap.to(lightbox, { autoAlpha: 1, duration: 0.2, ease: 'power2.out' });
+      gsap.fromTo('#lightbox .strip', { scale: 0.97 }, { scale: 1, duration: 0.25, ease: 'power2.out' });
+      lightbox.style.visibility = 'visible';
+      document.getElementById('lb-close').focus({ preventScroll: true });
     }
 
     function closeLightbox() {
-      lbOpen = false;
-      gsap.to(lightbox, { autoAlpha: 0, duration: 0.25, ease: 'power2.in' });
+      if (!lb) return;
+      viewer.go(lb.index, true); // come back to the photo you were on
+      lb.destroy();
+      lb = null;
+      gsap.killTweensOf(lightbox);
+      gsap.to(lightbox, { autoAlpha: 0, duration: 0.18, ease: 'power2.in' });
+      document.querySelector('#viewer .strip').focus({ preventScroll: true });
     }
 
-    document.getElementById('detail').addEventListener('click', (e) => {
-      const img = e.target.closest('.photo-zoom');
-      if (!img || !activeMesh) return;
-      openLightbox(events[activeMesh.userData.id].photos || [], +img.dataset.photoIdx);
-    });
-    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
     document.getElementById('lb-close').addEventListener('click', closeLightbox);
-    document.getElementById('lb-prev').addEventListener('click', () => lbShow(lbIdx - 1));
-    document.getElementById('lb-next').addEventListener('click', () => lbShow(lbIdx + 1));
+    lbPrev.addEventListener('click', () => lb && lb.go(lb.index - 1));
+    lbNext.addEventListener('click', () => lb && lb.go(lb.index + 1));
 
     addEventListener('keydown', (e) => {
-      if (lbOpen) {
-        if (e.key === 'Escape') closeLightbox();
-        else if (e.key === 'ArrowLeft') lbShow(lbIdx - 1);
-        else if (e.key === 'ArrowRight') lbShow(lbIdx + 1);
-        return;
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (step && (lb || viewer)) {
+        e.preventDefault();
+        (lb || viewer).go((lb || viewer).index + step);
+      } else if (e.key === 'Escape') {
+        if (lb) closeLightbox();
+        else if (activeMesh) closeDetail();
+      } else if (e.key === 'Tab' && lb) {
+        // keep focus inside the dialog
+        const stops = [...lightbox.querySelectorAll('button:not(:disabled)')].filter((b) => b.offsetParent);
+        const at = stops.indexOf(document.activeElement);
+        e.preventDefault();
+        stops[(at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
       }
-      if (e.key === 'Escape' && activeMesh) closeDetail();
     });
 
     // ---------- render loop ----------
