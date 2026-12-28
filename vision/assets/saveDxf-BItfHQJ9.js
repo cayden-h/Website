@@ -1,1 +1,0 @@
-import{W as a}from"./index-BXN1yRy6.js";const c=(t,o)=>(t||"").replace(/[^\w-]+/g,"-").replace(/^-|-$/g,"").toLowerCase()||o;function n(t,o){const e=document.createElement("a");e.href=URL.createObjectURL(new Blob([a(t)],{type:"application/dxf"})),e.download=`${c(o,"plan")}.dxf`,e.click(),setTimeout(()=>URL.revokeObjectURL(e.href),1e3)}export{n as s};
