@@ -14,7 +14,7 @@ To preview locally, open the `.html` files directly in a browser, or run a stati
 - `project.html` — per-repo detail page. Reads `?name=<repo>` from the URL, shows the curated copy for that repo, then fills in GitHub metadata, languages, and README. There is no router; `index.html` links here directly.
 - `events.html` — hackathons / datathons / conferences (past events), presented as a Three.js spherical gallery: the viewer sits inside a sphere tiled with event cards (the events repeat to fill it). Drag/wheel to look around, tap a card to open a full-screen detail view. A "Looking ahead" HUD pill links to `upcoming.html`.
 - `resume.html` — renders `resume.pdf` with pdf.js (canvas, selectable text layer, clickable links) plus Open and Download buttons. To update the resume, replace `resume.pdf`; nothing else changes.
-- `upcoming.html` — searchable database of forward-looking opportunities: startup competitions, hackathons, trading/case/data competitions, and student programs (~90 entries, pruned each cycle). Search bar + category chips at top, two mutually-exclusive date-sort toggles ("By open date" / "By deadline") on the right, click-to-expand inline detail panels. Every row shows a date-provenance badge (confirmed / estimated / discontinued) under its deadline.
+- `upcoming.html` — searchable database of forward-looking opportunities: startup competitions, hackathons, trading/case/data competitions, and student programs (~75 entries, pruned each cycle). Search bar + category chips at top, two mutually-exclusive date-sort toggles ("By open date" / "By deadline") on the right, click-to-expand inline detail panels. Every row shows a date-provenance badge (confirmed / estimated / discontinued) under its deadline.
 
 ## Architecture conventions
 
